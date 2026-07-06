@@ -13,7 +13,7 @@ return [
     'lang'        => 'sr',
 
     // Set this to the production domain when deploying (used for canonical/OG URLs).
-    'base_url'    => '',
+    'base_url'    => 'https://draganakanjevac.rs',
 
     'contact' => [
         'phone_display' => '062 226622',

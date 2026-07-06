@@ -1,16 +1,22 @@
 # HeartCore - route everything through Flight, serve real files directly.
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteBase /
 
-    # Serve existing files/directories as-is (assets, etc.)
-    RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -d
-    RewriteRule ^ - [L]
+# Always boot the Flight front controller, never a stray index.html.
+DirectoryIndex index.php
 
-    # Everything else -> front controller
-    RewriteRule ^ index.php [QSA,L]
-</IfModule>
+# Route everything through Flight. Not wrapped in <IfModule mod_rewrite.c>
+# (LiteSpeed fails that test), and using the explicit ^(.*)$ pattern because
+# LiteSpeed's rewrite engine does not match the empty "^" pattern like Apache.
+# Some LiteSpeed/DirectAdmin vhosts silently ignore RewriteRule in .htaccess
+# unless symlink-following is enabled in the directory context.
+Options +FollowSymLinks
+
+RewriteEngine On
+RewriteBase /
+
+# If the request is NOT a real file or directory, hand it to the front controller.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
 
 # Cache static assets
 <IfModule mod_expires.c>
