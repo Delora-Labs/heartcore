@@ -63,7 +63,7 @@ endif;
       <div class="grid two-col" style="grid-template-columns:1fr 1.4fr;gap:clamp(40px,8vw,120px)">
         <div>
           <div <?= hc_reveal() ?>><?= hc_eyebrow($s['tagline']) ?></div>
-          <h2 <?= hc_reveal(100) ?> class="hc-serif" style="margin-top:20px;font-size:clamp(36px,4vw,52px);font-weight:300;line-height:1.05">Prostor osmišljen za <em>tišinu i fokus.</em></h2>
+          <h2 <?= hc_reveal(100, 'hc-serif') ?> style="margin-top:20px;font-size:clamp(36px,4vw,52px);font-weight:300;line-height:1.05">Prostor osmišljen za <em>tišinu i fokus.</em></h2>
         </div>
         <div>
           <p <?= hc_reveal(150) ?> style="font-size:15px;line-height:1.85;color:var(--hc-grey-700)"><?= hc_e($s['body']) ?></p>

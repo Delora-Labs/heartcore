@@ -2,8 +2,18 @@
 <main>
   <!-- HERO -->
   <section style="position:relative;height:100vh;min-height:600px;color:var(--hc-white);overflow:hidden">
-    <div style="position:absolute;inset:0;overflow:hidden">
-      <?= hc_photo(['src' => 'dynamic-1', 'ratio' => 'auto', 'variant' => 'dark', 'eager' => true, 'alt' => 'HeartCore pilates studio - Voždovac', 'style' => 'width:100%;height:100%']) ?>
+    <div class="hc-hero-media">
+      <picture>
+        <source media="(orientation: portrait)" srcset="<?= hc_e(hc_asset('img/poster-hero-m.webp')) ?>">
+        <img src="<?= hc_e(hc_asset('img/poster-hero.webp')) ?>" alt="HeartCore pilates studio - Voždovac" fetchpriority="high" decoding="async">
+      </picture>
+      <!-- Background clip. site.js picks the file for the screen (landscape 720p/1080p,
+           vertical cut on portrait phones) and starts it, never with reduced motion or
+           Save-Data; it fades in over the poster frame once it is playing. -->
+      <video muted loop playsinline preload="none" aria-hidden="true" data-hero-video
+        data-src="<?= hc_e(hc_asset('video/hero-720.mp4')) ?>"
+        data-src-large="<?= hc_e(hc_asset('video/hero-1080.mp4')) ?>"
+        data-src-portrait="<?= hc_e(hc_asset('video/hero-m.mp4')) ?>"></video>
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.38) 38%,rgba(0,0,0,.82) 100%)"></div>
     </div>
 
@@ -50,7 +60,7 @@
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:.85fr 1.15fr;gap:clamp(40px,6vw,88px);align-items:start">
         <div <?= hc_reveal() ?>>
-          <?= hc_photo(['src' => 'dragana-teaching', 'ratio' => '4 / 5', 'alt' => 'Pilates čas u HeartCore studiju']) ?>
+          <?= hc_photo(['src' => 'home-intro', 'ratio' => '4 / 5', 'alt' => 'Pilates čas u HeartCore studiju']) ?>
           <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:16px">
             <?= hc_eyebrow('Dobrodošli') ?>
             <span class="hc-serif hc-italic" style="font-size:18px;color:var(--hc-grey-500)">est. 2020 · Beograd</span>
@@ -60,7 +70,7 @@
           <h2 <?= hc_reveal(100, 'hc-title hc-title--md') ?>>
             Studio posvećen <em>autentičnoj</em> pilates metodi.
           </h2>
-          <div <?= hc_reveal(250) ?> class="grid two-col" style="margin-top:40px;grid-template-columns:1.4fr 1fr;gap:clamp(32px,4vw,56px);align-items:start">
+          <div <?= hc_reveal(250, 'grid two-col') ?> style="margin-top:40px;grid-template-columns:1.4fr 1fr;gap:clamp(32px,4vw,56px);align-items:start">
             <p style="font-size:16px;line-height:1.85;color:var(--hc-grey-700)">
               HeartCore je nastao iz uverenja da pilates nije trend, već praksa, disciplinovana, elegantna i duboko lična. Kroz pažljivo vođene časove i rad na originalnoj opremi, vraćamo telu njegovu prirodnu inteligenciju.
             </p>
@@ -109,11 +119,11 @@
   <section class="hc-section bg-white">
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,100px);align-items:center">
-        <div <?= hc_reveal() ?>><?= hc_photo(['src' => 'dragana', 'ratio' => '4 / 5', 'alt' => 'Dragana Kanjevac, vlasnica HeartCore studija']) ?></div>
+        <div <?= hc_reveal() ?>><?= hc_photo(['src' => 'dragana-home', 'ratio' => '4 / 5', 'alt' => 'Dragana Kanjevac, vlasnica HeartCore studija']) ?></div>
         <div>
           <div <?= hc_reveal(100) ?>><?= hc_eyebrow('Vlasnica studija') ?></div>
           <h2 <?= hc_reveal(200, 'hc-title hc-title--md') ?> style="margin-top:20px">Dragana<br><em>Kanjevac.</em></h2>
-          <p <?= hc_reveal(350) ?> class="hc-serif hc-italic" style="margin-top:32px;font-size:clamp(20px,1.8vw,26px);line-height:1.45;color:var(--hc-grey-700)">
+          <p <?= hc_reveal(350, 'hc-serif hc-italic') ?> style="margin-top:32px;font-size:clamp(20px,1.8vw,26px);line-height:1.45;color:var(--hc-grey-700)">
             „<?= hc_e($data['dragana']['quote']) ?>“
           </p>
           <p <?= hc_reveal(500) ?> style="margin-top:28px;font-size:15px;line-height:1.75;color:var(--hc-grey-700);max-width:520px">
@@ -121,6 +131,40 @@
           </p>
           <div <?= hc_reveal(650) ?> style="margin-top:36px"><?= hc_link_arrow('dragana', 'Pročitajte biografiju') ?></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REELS - vertical clips with sound; poster in black and white, colour once playing -->
+  <section class="hc-section bg-paper">
+    <div class="hc-container">
+      <div class="section-head">
+        <div <?= hc_reveal() ?>>
+          <?= hc_eyebrow('HeartCore u pokretu') ?>
+          <h2 class="hc-title hc-title--md" style="margin-top:16px">Pogledajte<br><em>kako radimo.</em></h2>
+        </div>
+        <p <?= hc_reveal(150) ?> style="max-width:400px;font-size:14px;line-height:1.7;color:var(--hc-grey-700)">
+          Kratki filmovi iz studija. Pustite video sa zvukom i upoznajte metodu, opremu i ljude iza HeartCore studija.
+        </p>
+      </div>
+
+      <div <?= hc_reveal(100, 'reel-grid') ?>>
+        <?php foreach ($data['reels'] as $i => $r): ?>
+          <figure class="hc-reel" data-reel>
+            <div class="hc-reel__media">
+              <video preload="none" playsinline poster="<?= hc_e(hc_asset('img/poster-' . $r['video'] . '.webp')) ?>">
+                <source src="<?= hc_e(hc_asset('video/' . $r['video'] . '.mp4')) ?>" type="video/mp4">
+              </video>
+              <button type="button" class="hc-reel__play" aria-label="Pustite video: <?= hc_e($r['title']) ?>">
+                <span><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M3 1.8L16 10L3 18.2Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+              </button>
+            </div>
+            <figcaption>
+              <span class="hc-reel__no"><?= sprintf('%02d', $i + 1) ?></span>
+              <span class="hc-reel__title"><?= hc_e($r['title']) ?></span>
+            </figcaption>
+          </figure>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>

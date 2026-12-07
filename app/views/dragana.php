@@ -14,7 +14,7 @@
           <h1 <?= hc_reveal(100, 'hc-title hc-title--xl') ?> style="margin-top:20px">Dragana<br><em>Kanjevac.</em></h1>
         </div>
 
-        <div class="dragana-hero__media" <?= hc_reveal() ?>>
+        <div <?= hc_reveal(0, 'dragana-hero__media') ?>>
           <?= hc_photo(['src' => 'dragana', 'ratio' => '4 / 5', 'eager' => true, 'alt' => 'Dragana Kanjevac, vlasnica HeartCore studija']) ?>
 
           <!-- Lineage -->
@@ -35,7 +35,7 @@
         </div>
 
         <div class="dragana-hero__body">
-          <p <?= hc_reveal(250) ?> class="hc-serif hc-italic" style="font-size:clamp(22px,2vw,30px);line-height:1.4;color:var(--hc-clay)">„<?= hc_e($d['quote']) ?>“</p>
+          <p <?= hc_reveal(250, 'hc-serif hc-italic') ?> style="font-size:clamp(22px,2vw,30px);line-height:1.4;color:var(--hc-clay)">„<?= hc_e($d['quote']) ?>“</p>
           <?php foreach ($d['bio'] as $i => $para): ?>
             <p <?= hc_reveal(350 + $i * 90) ?> style="margin-top:<?= $i === 0 ? 32 : 20 ?>px;font-size:15px;line-height:1.85;color:var(--hc-grey-700)"><?= hc_e($para) ?></p>
           <?php endforeach; ?>
@@ -53,7 +53,7 @@
           <h2 class="hc-title hc-title--md" style="margin-top:16px">Edukacije i seminari.</h2>
         </div>
       </div>
-      <div class="ref-pills" <?= hc_reveal(100) ?>>
+      <div <?= hc_reveal(100, 'ref-pills') ?>>
         <?php foreach ($d['references'] as [$year, $text]): ?>
           <span class="ref-pill"><em><?= hc_e($year) ?></em> <?= hc_e($text) ?></span>
         <?php endforeach; ?>

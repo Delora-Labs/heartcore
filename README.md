@@ -10,8 +10,9 @@ change requests.
 
 ## Requirements
 
-- PHP 8.1+ (with the `gd` extension for the image pipeline)
+- PHP 8.1+
 - Composer (a local `composer.phar` is bundled; install with it)
+- For rebuilding photos and video only: Python 3 and ffmpeg/ffprobe on PATH
 
 ## Setup
 
@@ -21,32 +22,34 @@ php composer.phar install
 
 ## Run (local)
 
-The **document root is `public/`**. With PHP's built-in server:
+The **document root is the project root**. With PHP's built-in server:
 
 ```bash
-php -S localhost:8000 public/index.php
+php -S localhost:8000 index.php
 ```
 
-Then open <http://localhost:8000>. On Apache/WAMP, point the vhost docroot at
-`public/` — `public/.htaccess` rewrites all requests to the front controller.
+Then open <http://localhost:8000>. On Apache/LiteSpeed, `.htaccess` rewrites every
+request that is not a real file to the front controller.
 
 ## Structure
 
 ```
+index.php             front controller: Flight routes, SEO, sitemap/robots
 app/
-  config.php          site config — contact details, social
-  data.php            all page content (Serbian) — single source of truth
-  helpers.php         view helpers (URLs, photo/eyebrow/diamond atoms)
+  config.php          site config: contact details, social
+  data.php            all page content (Serbian), single source of truth
+  helpers.php         view helpers (URLs, photo/video/eyebrow/diamond atoms)
   contact.php         contact form handler (validate + log + success)
   views/              layout, nav/footer partials, one file per page
-public/
-  index.php           front controller + Flight routes + SEO + sitemap/robots
-  assets/css|js|img   compiled styles, progressive-enhancement JS, graded photos
+assets/
+  css/ js/            styles, progressive-enhancement JS (video playback too)
+  img/                web photos (.webp) and video posters, og.jpg for social
+  video/              web clips (.mp4)
 tools/
-  process-images.php  re-runnable image build pipeline (resize + warm grade)
+  build_media.py      builds assets/img and assets/video from the originals
 storage/
   contact-messages.log  submitted contact messages (created on first submit)
-data/                 original source photos + supplied documents (not served)
+data/                 originals and supplied documents (not committed, not served)
 ```
 
 ## Pages / routes
@@ -55,7 +58,7 @@ data/                 original source photos + supplied documents (not served)
 | --- | --- |
 | `/` | Početna |
 | `/studio/vozdovac` | HeartCore — Voždovac |
-| `/studio/dedinje` | HeartCore Classical — Dedinje *(USKORO)* |
+| `/studio/dedinje` | HeartCore Classical *(USKORO)* |
 | `/o-pilates-metodi` | O Pilates metodi |
 | `/o-nama` | O nama (misija, vizija, instruktori) |
 | `/dragana-kanjevac` | Dragana Kanjevac (vlasnica) |
@@ -64,22 +67,33 @@ data/                 original source photos + supplied documents (not served)
 | `/kontakt` | Kontakt (forma) |
 | `/sitemap.xml` · `/robots.txt` | SEO |
 
-## Images
+## Photos and video
 
-`tools/process-images.php` reads the originals from `data/images`, resizes them
-and bakes in the brand "soft warm desaturated" look, writing to
-`public/assets/img`. Re-run after adding/replacing source photos:
+Every photo slot on the site is one line in `tools/build_media.py`: source file,
+crop aspect, width and focus point. The script crops and resizes the originals to
+`.webp`, encodes the clips to H.264 `.mp4` (25 fps, muted except the reels) and
+grabs the poster frames. To swap a photo, change its source in the table and run:
 
 ```bash
-php -d memory_limit=1024M tools/process-images.php
+python tools/build_media.py --src "path/to/originals"            # only stale outputs
+python tools/build_media.py --src "..." --only home-intro --force  # one slot
 ```
+
+Originals (the 2026 studio shoot, about 700 MB) are not committed; keep
+them in `data/media` (the default `--src`) or pass their folder.
+
+- Photos and clips are shown in black and white by one CSS variable,
+  `--hc-media-filter` in `assets/css/site.css`. Set it to `none` for colour.
+- Home hero: a landscape clip (720p, or 1080p on large/dense screens) and a
+  vertical cut for portrait phones, picked and started by `assets/js/site.js`.
+  The poster frame shows first; nothing plays with reduced motion or Save-Data.
+- `hc_video()` loops (O nama, O Pilates metodi) load and play only while on screen.
+- Reels on the home page play with sound on click and turn to colour while playing.
 
 ## Notes / pending assets
 
-- **Joseph Pilates archival photo** (change request #11) and **individual
-  instructor portraits** (Iva, Milena, Jana) were not supplied — those slots use
-  labelled brand placeholders. Drop the files in `data/images`, map them in
-  `tools/process-images.php`, re-run, and reference them in the views.
+- The instructor portraits (Iva, Milena, Jana) and the Joseph Pilates photo come
+  from the earlier photo set; the new shoot has no individual instructor portraits.
 - The contact form logs to `storage/contact-messages.log`. To send real e-mail,
   swap the file write in `app/contact.php` for `mail()` / an SMTP library.
 - Set `base_url` in `app/config.php` to the production domain so canonical/OG

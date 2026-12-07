@@ -21,7 +21,7 @@ $host = ($config['base_url'] !== '') ? rtrim($config['base_url'], '/')
   <meta property="og:title" content="<?= hc_e($seo['title']) ?>">
   <meta property="og:description" content="<?= hc_e($seo['description']) ?>">
   <meta property="og:url" content="<?= hc_e($seo['canonical']) ?>">
-  <meta property="og:image" content="<?= hc_e($seo['og_image'] ?? ($host . '/assets/img/hero.jpg')) ?>">
+  <meta property="og:image" content="<?= hc_e($seo['og_image'] ?? ($host . '/assets/img/og.jpg')) ?>">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@ $host = ($config['base_url'] !== '') ? rtrim($config['base_url'], '/')
           'addressCountry' => 'RS',
       ],
       'openingHours' => ['Mo-Fr 08:00-22:00', 'Sa-Su 09:00-15:00'],
-      'image' => $host . '/assets/img/hero.jpg',
+      'image' => $host . '/assets/img/og.jpg',
   ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
   </script>
 </head>

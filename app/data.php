@@ -23,8 +23,9 @@ return [
             'spec'    => [
                  'Reformer', 'Mat', 'Cadillac', 'Wunda Chair', 'Combo Chair', 'Big Barrel', 'Spine Corrector', 'Pedi Pole',
             ],
-            'photos'  => ['studio-2', 'studio-1', 'studio-2', 'studio-4'],
-            'hero'    => 'studio-vozdovac-wide',
+            // [0] home card, [1..3] studio page gallery
+            'photos'  => ['vozdovac-card', 'vozdovac-gallery-1', 'vozdovac-gallery-2', 'vozdovac-gallery-3'],
+            'hero'    => 'vozdovac-hero',
         ],
         'dedinje' => [
             'key'     => 'dedinje',
@@ -41,8 +42,9 @@ return [
                 'Isključivo klasični pilates',
                 'Individualni rad i male grupe',
             ],
-            'photos'  => ['studio-3', 'studio-1', 'studio-2', 'studio-4'],
-            'hero'    => 'studio-vozdovac-wide',
+            // Not open yet: apparatus details only, no room shots that would pass for this studio.
+            'photos'  => ['classical-card'],
+            'hero'    => 'classical-hero',
         ],
     ],
 
@@ -52,20 +54,27 @@ return [
             'no' => '01', 'title' => 'Klasični pilates',
             'body' => 'Originalni metod Jozefa Pilatesa, jasno definisan redosled vežbi, precizna tehnika i rad na svim pilates aparatusima. Suština je u tačnosti i kvalitetu pokreta, ne u broju ponavljanja.',
             'tag' => 'Individualni · Mali grupni',
-            'photo' => 'classical',
+            'photo' => 'svc-classical',
         ],
         [
             'no' => '02', 'title' => 'Savremeni pilates',
             'body' => 'Savremeni pristup metodi spojen sa fitnes principima, raznovrsne varijacije i rekviziti, vežbe prilagođene cilju treninga. Pristupačan širem krugu vežbača i većim grupama.',
             'tag' => 'Reformer · Grupni',
-            'photo' => 'reformer',
+            'photo' => 'svc-contemporary',
         ],
         [
             'no' => '03', 'title' => 'Specijalizovani programi',
             'body' => 'Ciljani programi: Kifoza fix, Pilates legs, Teens pilates i Wall Unit. Pažljivo osmišljeni časovi za posturu, snagu i specifične potrebe različitih grupa vežbača.',
             'tag' => 'Grupe do 5',
-            'photo' => 'group',
+            'photo' => 'svc-group',
         ],
+    ],
+
+    /* ── Home: reels (vertical clips with sound, play on click) ── */
+    'reels' => [
+        ['video' => 'reel-klasicni',     'title' => 'Klasični pilates'],
+        ['video' => 'reel-joes-gym',     'title' => "Joe's Gym"],
+        ['video' => 'reel-individualni', 'title' => 'Individualni trening'],
     ],
 
     /* ── Method (O Pilates metodi) ──────────────────────────── */
@@ -187,6 +196,7 @@ return [
             'key' => 'edu-klasicni',
             'title' => 'Klasični pilates',
             'subtitle' => 'Edukacija za buduće učitelje',
+            'photo' => 'edu-klasicni',
             'intro' => 'Sveobuhvatan program edukacije iz klasičnog pilates sistema, verno čuvanje originalnog redosleda, anatomije pokreta i metodologije Jozefa Pilatesa, uz rad na svim pilates aparatusima.',
             'meta' => [
                 ['Pristup', 'Klasični sistem'],
@@ -207,6 +217,7 @@ return [
             'key' => 'edu-savremeni',
             'title' => 'Savremeni pilates i reformer',
             'subtitle' => 'Edukacija za instruktore',
+            'photo' => 'edu-savremeni',
             'intro' => 'Savremeni pristup pilates metodi spojen sa funkcionalnom anatomijom, kineziologijom i rehabilitacijom, za rad sa svim populacijama, uključujući povrede i postpartum.',
             'meta' => [
                 ['Pristup', 'Savremeni sistem'],

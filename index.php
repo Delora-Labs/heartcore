@@ -58,7 +58,7 @@ function hc_render(string $view, string $page, array $seo = [], array $vars = []
         'title'       => $config['name'],
         'description' => $config['description'],
         'canonical'   => $canonical,
-        'og_image'    => $host . '/assets/img/hero.jpg',
+        'og_image'    => $host . '/assets/img/og.jpg',
         'robots'      => 'index,follow',
     ], $seo);
 

@@ -44,6 +44,79 @@
     faders.forEach(function (f) { f.classList.add("is-visible"); });
   }
 
+  /* ── Video ───────────────────────────────────────────────
+     Background clips never play with reduced motion or Save-Data: the poster
+     frame stays. Clips pause while off screen. */
+  var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
+  var allowMotion = !mq("(prefers-reduced-motion: reduce)") &&
+    !(navigator.connection && navigator.connection.saveData);
+  var tryPlay = function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+
+  var onScreen = null;
+  if (allowMotion && "IntersectionObserver" in window) {
+    onScreen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) tryPlay(v);
+        else v.pause();
+      });
+    }, { threshold: 0.2 });
+  }
+
+  /* Home hero: landscape 720p, 1080p on large or dense screens, vertical cut on
+     portrait screens. Swaps on rotation. Fades in over the poster once playing. */
+  var hero = document.querySelector("[data-hero-video]");
+  if (hero && onScreen) {
+    var heroSrc = function () {
+      if (mq("(orientation: portrait)")) return hero.getAttribute("data-src-portrait");
+      if (mq("(min-width: 1440px), (min-width: 960px) and (min-resolution: 1.5dppx)")) return hero.getAttribute("data-src-large");
+      return hero.getAttribute("data-src");
+    };
+    var startHero = function () {
+      var src = heroSrc();
+      if (hero.getAttribute("src") === src) return;
+      hero.classList.remove("is-playing");
+      hero.setAttribute("src", src);
+      tryPlay(hero);
+    };
+    hero.addEventListener("playing", function () { hero.classList.add("is-playing"); });
+    startHero();
+    onScreen.observe(hero);
+    var portrait = window.matchMedia("(orientation: portrait)");
+    if (portrait.addEventListener) portrait.addEventListener("change", startHero);
+  }
+
+  /* Muted loops in photo frames (hc_video) */
+  if (onScreen) {
+    document.querySelectorAll("video[data-autoplay]").forEach(function (v) { onScreen.observe(v); });
+  }
+
+  /* Reels: play with sound on click (user-started, so not gated by allowMotion).
+     One at a time; back to the poster when finished. */
+  var reels = document.querySelectorAll("[data-reel]");
+  reels.forEach(function (card) {
+    var v = card.querySelector("video");
+    var btn = card.querySelector(".hc-reel__play");
+    if (!v || !btn) return;
+    btn.addEventListener("click", function () {
+      card.classList.add("is-playing");
+      v.controls = true;
+      v.muted = false;
+      tryPlay(v);
+    });
+    v.addEventListener("play", function () {
+      reels.forEach(function (other) {
+        var ov = other.querySelector("video");
+        if (other !== card && ov && !ov.paused) ov.pause();
+      });
+    });
+    v.addEventListener("ended", function () {
+      card.classList.remove("is-playing");
+      v.controls = false;
+      v.load();
+    });
+  });
+
   /* Contact form: studio segmented toggle (writes to hidden input) */
   var toggle = document.querySelector("[data-studio-toggle]");
   if (toggle) {

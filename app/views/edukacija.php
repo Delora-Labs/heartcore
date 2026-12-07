@@ -10,11 +10,17 @@ $other = $data['education'][$otherKey];
       <h1 <?= hc_reveal(100, 'hc-title hc-title--lg') ?> style="margin-top:24px;max-width:1200px"><?= hc_e($e['title']) ?>.</h1>
       <p <?= hc_reveal(200) ?> style="margin-top:32px;font-size:17px;line-height:1.75;color:var(--hc-grey-700);max-width:740px"><?= hc_e($e['intro']) ?></p>
 
-      <div <?= hc_reveal(350) ?> class="edu-meta" style="margin-top:64px">
+      <div <?= hc_reveal(350, 'edu-meta') ?> style="margin-top:64px">
         <?php foreach ($e['meta'] as [$k, $v]): ?>
           <div><small><?= hc_e($k) ?></small> <b><?= hc_e($v) ?></b></div>
         <?php endforeach; ?>
       </div>
+
+      <?php if (!empty($e['photo'])): ?>
+        <div <?= hc_reveal(150) ?> style="margin-top:clamp(40px,6vw,80px)">
+          <?= hc_photo(['src' => $e['photo'], 'ratio' => '16 / 7', 'alt' => $e['title'] . ' - edukacija u HeartCore studiju']) ?>
+        </div>
+      <?php endif; ?>
     </div>
   </section>
 

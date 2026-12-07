@@ -13,12 +13,12 @@
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:.85fr 1.15fr;gap:clamp(40px,7vw,100px);align-items:start">
         <div <?= hc_reveal() ?>>
-          <?= hc_photo(['src' => 'dynamic-2', 'ratio' => '3 / 4', 'alt' => 'HeartCore studio - rad sa telom']) ?>
+          <?= hc_photo(['src' => 'about-mission', 'ratio' => '3 / 4', 'alt' => 'HeartCore studio - rad sa telom']) ?>
           <div style="margin-top:20px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--hc-grey-500)">HeartCore Studio · Beograd</div>
         </div>
         <div>
           <div <?= hc_reveal() ?>><?= hc_eyebrow('Misija') ?></div>
-          <h2 <?= hc_reveal(100) ?> class="hc-serif" style="margin-top:20px;font-size:clamp(34px,4vw,52px);font-weight:300;line-height:1.15">Očuvanje autentične pilates metode.</h2>
+          <h2 <?= hc_reveal(100, 'hc-serif') ?> style="margin-top:20px;font-size:clamp(34px,4vw,52px);font-weight:300;line-height:1.15">Očuvanje autentične pilates metode.</h2>
           <?php foreach ($data['mission'] as $i => $para): ?>
             <p <?= hc_reveal(250 + $i * 120) ?> style="margin-top:<?= $i === 0 ? 36 : 24 ?>px;font-size:16px;line-height:1.85;color:var(--hc-grey-700)"><?= hc_e($para) ?></p>
           <?php endforeach; ?>
@@ -33,12 +33,12 @@
       <div class="grid two-col" style="grid-template-columns:1.15fr .85fr;gap:clamp(40px,7vw,100px);align-items:center">
         <div>
           <div <?= hc_reveal() ?>><?= hc_eyebrow('Vizija') ?></div>
-          <h2 <?= hc_reveal(100) ?> class="hc-serif" style="margin-top:20px;font-size:clamp(34px,4vw,52px);font-weight:300;line-height:1.15">Dugovečnost i funkcionalnost <em>kroz sve faze života.</em></h2>
+          <h2 <?= hc_reveal(100, 'hc-serif') ?> style="margin-top:20px;font-size:clamp(34px,4vw,52px);font-weight:300;line-height:1.15">Dugovečnost i funkcionalnost <em>kroz sve faze života.</em></h2>
           <?php foreach ($data['vision'] as $i => $para): ?>
             <p <?= hc_reveal(250 + $i * 120) ?> style="margin-top:<?= $i === 0 ? 36 : 24 ?>px;font-size:16px;line-height:1.85;color:var(--hc-grey-700)"><?= hc_e($para) ?></p>
           <?php endforeach; ?>
         </div>
-        <div <?= hc_reveal(150) ?>><?= hc_photo(['src' => 'pose-3', 'ratio' => '4 / 5', 'variant' => 'sand', 'alt' => 'Pilates - balans tela i uma']) ?></div>
+        <div <?= hc_reveal(150) ?>><?= hc_video(['src' => 'loop-meditacija', 'poster' => 'poster-loop-meditacija', 'ratio' => '4 / 5', 'alt' => 'Pilates - balans tela i uma']) ?></div>
       </div>
     </div>
   </section>
@@ -47,11 +47,11 @@
   <section class="hc-section bg-paper">
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:1fr 1.2fr;gap:clamp(40px,7vw,100px);align-items:center">
-        <div <?= hc_reveal() ?>><?= hc_photo(['src' => 'dragana', 'ratio' => '4 / 5', 'alt' => 'Dragana Kanjevac']) ?></div>
+        <div <?= hc_reveal() ?>><?= hc_photo(['src' => 'dragana-about', 'ratio' => '4 / 5', 'alt' => 'Dragana Kanjevac']) ?></div>
         <div>
           <div <?= hc_reveal() ?>><?= hc_eyebrow('Vlasnica studija') ?></div>
           <h2 <?= hc_reveal(100, 'hc-title hc-title--md') ?> style="margin-top:20px">Dragana<br><em>Kanjevac.</em></h2>
-          <p <?= hc_reveal(250) ?> class="hc-serif hc-italic" style="margin-top:32px;font-size:clamp(20px,1.8vw,26px);line-height:1.45;color:var(--hc-grey-700)">„<?= hc_e($data['dragana']['quote']) ?>“</p>
+          <p <?= hc_reveal(250, 'hc-serif hc-italic') ?> style="margin-top:32px;font-size:clamp(20px,1.8vw,26px);line-height:1.45;color:var(--hc-grey-700)">„<?= hc_e($data['dragana']['quote']) ?>“</p>
           <p <?= hc_reveal(400) ?> style="margin-top:28px;font-size:15px;line-height:1.85;color:var(--hc-grey-700);max-width:520px"><?= hc_e($data['dragana']['bio'][0]) ?></p>
           <div <?= hc_reveal(550) ?> style="margin-top:36px"><?= hc_link_arrow('dragana', 'Cela biografija i reference') ?></div>
         </div>

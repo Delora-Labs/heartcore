@@ -50,8 +50,8 @@ if (!function_exists('hc_e')) {
         return in_array($current, $children, true);
     }
 
-    /** Render a photo block. $src is a basename in /assets/img (no extension),
-     *  or null for the decorative placeholder. */
+    /** Render a photo block. $src is a basename of a .webp in /assets/img (no
+     *  extension, built by tools/build_media.py), or null for the decorative placeholder. */
     function hc_photo(array $o = []): string
     {
         $src     = $o['src']     ?? null;
@@ -73,12 +73,29 @@ if (!function_exists('hc_e')) {
         $html = '<figure class="' . hc_e($cls) . '" style="' . hc_e($st) . '">';
         if ($src) {
             $loading = $eager ? 'eager' : 'lazy';
-            $html .= '<img src="' . hc_e(hc_asset('img/' . $src . '.jpg')) . '"'
+            $html .= '<img src="' . hc_e(hc_asset('img/' . $src . '.webp')) . '"'
                    . ' alt="' . hc_e($alt) . '" loading="' . $loading . '" decoding="async">';
         }
         if ($label) $html .= '<figcaption class="hc-photo__label">' . hc_e($label) . '</figcaption>';
         $html .= '</figure>';
         return $html;
+    }
+
+    /** A short muted video loop in a photo frame. site.js plays it only while it is
+     *  on screen (never with reduced motion or Save-Data); until then the poster shows.
+     *  $src is a basename in /assets/video, $poster a basename in /assets/img. */
+    function hc_video(array $o): string
+    {
+        $ratio = $o['ratio'] ?? '4 / 5';
+        $alt   = $o['alt']   ?? '';
+        $cls   = 'hc-photo hc-photo--video' . (!empty($o['class']) ? ' ' . $o['class'] : '');
+
+        return '<figure class="' . hc_e($cls) . '" style="aspect-ratio:' . hc_e($ratio) . '">'
+             . '<video muted loop playsinline preload="none" data-autoplay'
+             . ' poster="' . hc_e(hc_asset('img/' . $o['poster'] . '.webp')) . '"'
+             . ($alt !== '' ? ' aria-label="' . hc_e($alt) . '"' : ' aria-hidden="true"') . '>'
+             . '<source src="' . hc_e(hc_asset('video/' . $o['src'] . '.mp4')) . '" type="video/mp4">'
+             . '</video></figure>';
     }
 
     function hc_eyebrow(string $text, bool $light = false, string $style = ''): string
