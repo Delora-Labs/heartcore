@@ -1,4 +1,9 @@
-<?php /** @var array $data @var array $config */ ?>
+<?php /** @var array $data @var array $config */
+// Studio II can be hidden ('visible' => false in app/data.php): then the hero strip and
+// the locations section show Voždovac alone.
+$locKeys = array_values(array_filter(['vozdovac', 'dedinje'], 'hc_studio_visible'));
+$single  = count($locKeys) === 1;
+?>
 <main>
   <!-- HERO -->
   <section style="position:relative;height:100vh;min-height:600px;color:var(--hc-white);overflow:hidden">
@@ -36,13 +41,15 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;padding-top:clamp(18px,2.5vh,28px);border-top:1px solid rgba(250,250,250,.18)">
           <div style="display:flex;gap:56px;flex-wrap:wrap">
             <div>
-              <div style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(250,250,250,.5)">Studio I</div>
+              <div style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(250,250,250,.5)"><?= $single ? 'Studio' : 'Studio I' ?></div>
               <div class="hc-serif" style="font-size:22px;margin-top:6px">Voždovac</div>
             </div>
+            <?php if (!$single): ?>
             <div>
               <div style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(250,250,250,.5)">Studio II</div>
               <div class="hc-serif" style="font-size:22px;margin-top:6px">Uskoro</div>
             </div>
+            <?php endif; ?>
             <div>
               <div style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(250,250,250,.5)">Otvoreno</div>
               <div class="hc-serif" style="font-size:22px;margin-top:6px">Pon - Pet · 08 - 22h</div>
@@ -173,25 +180,28 @@
   <section class="bg-black" style="padding-block:var(--hc-section-py)">
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:64px">
-        <div <?= hc_reveal() ?>><?= hc_eyebrow('Naša mesta', true) ?></div>
-        <h2 <?= hc_reveal(150, 'hc-title hc-title--md hc-title--light') ?>>Dva studija,<br><em>dva karaktera.</em></h2>
+        <div <?= hc_reveal() ?>><?= hc_eyebrow($single ? 'Naš studio' : 'Naša mesta', true) ?></div>
+        <h2 <?= hc_reveal(150, 'hc-title hc-title--md hc-title--light') ?>><?= $single ? 'Studio na<br><em>Voždovcu.</em>' : 'Dva studija,<br><em>dva karaktera.</em>' ?></h2>
       </div>
 
-      <div class="loc-grid">
-        <?php foreach (['vozdovac', 'dedinje'] as $i => $key): $loc = $data['studios'][$key]; $clickable = !empty($loc['open']); ?>
+      <div class="loc-grid<?= $single ? ' loc-grid--single' : '' ?>">
+        <?php foreach ($locKeys as $i => $key): $loc = $data['studios'][$key]; $clickable = !empty($loc['open']); ?>
           <article class="loc-card hc-fade" data-delay="100">
-            <?php if ($clickable): ?><a href="<?= hc_e(hc_url($key)) ?>" style="display:block"><?php else: ?><div style="display:block"><?php endif; ?>
+            <?php if ($clickable): ?><a href="<?= hc_e(hc_url($key)) ?>" class="loc-card__link"><?php else: ?><div class="loc-card__link"><?php endif; ?>
               <?= hc_photo(['src' => $loc['photos'][0], 'ratio' => '4 / 3', 'variant' => 'dark', 'alt' => $loc['name'] . ' - ' . $loc['place']]) ?>
-              <div class="loc-card__meta">
-                <div>
-                  <div class="loc-card__no"><?= $i === 0 ? 'I.' : 'II.' ?> <?= hc_e(mb_strtoupper($loc['place'])) ?></div>
-                  <h3><?= hc_e($loc['name']) ?></h3>
+              <div class="loc-card__body">
+                <div class="loc-card__meta">
+                  <div>
+                    <div class="loc-card__no"><?= $single ? '' : ($i === 0 ? 'I. ' : 'II. ') ?><?= hc_e(mb_strtoupper($loc['place'])) ?></div>
+                    <h3><?= hc_e($loc['name']) ?></h3>
+                  </div>
+                  <?php if (!$loc['open']): ?><span class="badge-soon">Uskoro</span><?php endif; ?>
                 </div>
-                <?php if (!$loc['open']): ?><span class="badge-soon">Uskoro</span><?php endif; ?>
-              </div>
-              <p><?= hc_e($loc['lead']) ?></p>
-              <div class="loc-card__foot">
-                <span style="font-size:12px;color:rgba(250,250,250,.6)"><?= hc_e($loc['addr']) ?></span>
+                <p><?= hc_e($loc['lead']) ?></p>
+                <div class="loc-card__foot">
+                  <span style="font-size:12px;color:rgba(250,250,250,.6)"><?= hc_e($loc['addr']) ?></span>
+                  <?php if ($clickable): ?><span style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--hc-white);white-space:nowrap">Pogledajte →</span><?php endif; ?>
+                </div>
               </div>
             <?php if ($clickable): ?></a><?php else: ?></div><?php endif; ?>
           </article>

@@ -50,6 +50,14 @@ if (!function_exists('hc_e')) {
         return in_array($current, $children, true);
     }
 
+    /** False for a studio hidden with 'visible' => false in app/data.php (Studio II
+     *  until it opens). Views and routes ask this before showing a studio. */
+    function hc_studio_visible(string $key): bool
+    {
+        $s = Flight::get('hc.data')['studios'][$key] ?? null;
+        return $s !== null && ($s['visible'] ?? true);
+    }
+
     /** Render a photo block. $src is a basename of a .webp in /assets/img (no
      *  extension, built by tools/build_media.py), or null for the decorative placeholder. */
     function hc_photo(array $o = []): string

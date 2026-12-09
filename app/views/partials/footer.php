@@ -28,16 +28,18 @@ $icons = [
       </div>
 
       <div>
-        <?= hc_eyebrow('Studiji', true) ?>
+        <?= hc_eyebrow(hc_studio_visible('dedinje') ? 'Studiji' : 'Studio', true) ?>
         <div class="hc-footer__loc">
           <div>
             <div class="hc-footer__loc-name">HeartCore - Voždovac</div>
             <p class="hc-footer__small">Vojvode Stepe 259<br>11000 Beograd</p>
           </div>
+          <?php if (hc_studio_visible('dedinje')): ?>
           <div>
             <div class="hc-footer__loc-name">HeartCore Classical</div>
             <p class="hc-footer__small"><em>Uskoro</em></p>
           </div>
+          <?php endif; ?>
         </div>
       </div>
 

@@ -49,7 +49,7 @@ endif;
     <div style="position:relative;min-height:80vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(60px,10vh,120px);padding-top:200px">
       <div class="hc-container">
         <div class="hc-crumb hc-crumb--light" style="margin-bottom:32px">
-          <a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><span>Studiji</span><span> - </span><span class="cur"><?= hc_e($s['place']) ?></span>
+          <a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><span><?= hc_studio_visible('dedinje') ? 'Studiji' : 'Studio' ?></span><span> - </span><span class="cur"><?= hc_e($s['place']) ?></span>
         </div>
         <div <?= hc_reveal(150) ?>><?= hc_eyebrow($s['tagline'], true) ?></div>
         <h1 <?= hc_reveal(300, 'hc-title hc-title--xl hc-title--light') ?> style="margin-top:28px"><?= hc_e($s['name']) ?><br><em><?= hc_e($s['place']) ?>.</em></h1>
@@ -127,7 +127,8 @@ endif;
     </div>
   </section>
 
-  <!-- OTHER STUDIO -->
+  <!-- OTHER STUDIO (only while Studio II is visible) -->
+  <?php if (hc_studio_visible('dedinje')): ?>
   <section class="hc-section bg-white">
     <div class="hc-container">
       <?= hc_eyebrow('Drugi studio') ?>
@@ -146,4 +147,5 @@ endif;
       </a>
     </div>
   </section>
+  <?php endif; ?>
 </main>

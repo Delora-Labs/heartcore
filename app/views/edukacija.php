@@ -8,9 +8,11 @@ $other = $data['education'][$otherKey];
       <div class="hc-crumb"><a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><span>Edukacija</span><span> - </span><span class="cur"><?= hc_e($e['title']) ?></span></div>
       <div <?= hc_reveal() ?>><?= hc_eyebrow($e['subtitle'], false, 'margin-top:40px;display:block') ?></div>
       <h1 <?= hc_reveal(100, 'hc-title hc-title--lg') ?> style="margin-top:24px;max-width:1200px"><?= hc_e($e['title']) ?>.</h1>
-      <p <?= hc_reveal(200) ?> style="margin-top:32px;font-size:17px;line-height:1.75;color:var(--hc-grey-700);max-width:740px"><?= hc_e($e['intro']) ?></p>
+      <?php if ($e['intro'] !== ''): ?>
+        <p <?= hc_reveal(200) ?> style="margin-top:32px;font-size:17px;line-height:1.75;color:var(--hc-grey-700);max-width:740px"><?= hc_e($e['intro']) ?></p>
+      <?php endif; ?>
 
-      <div <?= hc_reveal(350, 'edu-meta') ?> style="margin-top:64px">
+      <div <?= hc_reveal(350, 'edu-meta' . (count($e['meta']) === 2 ? ' edu-meta--2' : '')) ?> style="margin-top:64px">
         <?php foreach ($e['meta'] as [$k, $v]): ?>
           <div><small><?= hc_e($k) ?></small> <b><?= hc_e($v) ?></b></div>
         <?php endforeach; ?>
@@ -24,25 +26,37 @@ $other = $data['education'][$otherKey];
     </div>
   </section>
 
+  <?php if (!empty($e['programs'])): ?>
+  <!-- Programs (savremeni: Reformer i Mat) -->
   <section class="hc-section bg-paper">
     <div class="hc-container">
       <?= hc_eyebrow('Program') ?>
-      <h2 class="hc-title hc-title--md" style="margin-top:16px;margin-bottom:56px;margin-left:-3px">Šest modula.</h2>
+      <h2 class="hc-title hc-title--md" style="margin-top:16px;margin-bottom:56px;margin-left:-3px"><?= hc_e(implode(' i ', array_column($e['programs'], 'title'))) ?>.</h2>
       <div class="edu-modules">
-        <?php foreach ($e['modules'] as $i => [$no, $title, $body]): ?>
-          <div class="edu-module hc-fade" data-delay="<?= $i * 70 ?>">
+        <?php foreach ($e['programs'] as $i => $pr): ?>
+          <div class="edu-module edu-program hc-fade" data-delay="<?= $i * 70 ?>">
             <div style="display:flex;align-items:baseline;gap:16px">
-              <span class="edu-module__no"><?= hc_e($no) ?>.</span>
-              <h3><?= hc_e($title) ?></h3>
+              <span class="edu-module__no"><?= sprintf('%02d', $i + 1) ?>.</span>
+              <h3><?= hc_e($pr['title']) ?></h3>
             </div>
-            <p><?= hc_e($body) ?></p>
+            <div class="edu-program__lines">
+              <?php foreach ($pr['lines'] as $line): ?><p><?= hc_e($line) ?></p><?php endforeach; ?>
+            </div>
+            <span class="edu-program__inc">Uključeno</span>
+            <ul class="check-list">
+              <?php foreach ($pr['includes'] as $item): ?>
+                <li><?= hc_diamond(8, 'var(--hc-grey-500)') ?> <?= hc_e($item) ?></li>
+              <?php endforeach; ?>
+            </ul>
           </div>
         <?php endforeach; ?>
       </div>
     </div>
   </section>
+  <?php endif; ?>
 
-  <section class="hc-section bg-white">
+  <!-- with no program section in between, the white sections meet: no double padding -->
+  <section class="hc-section bg-white"<?= empty($e['programs']) ? ' style="padding-top:0"' : '' ?>>
     <div class="hc-container">
       <?= hc_eyebrow('Drugi program') ?>
       <a href="<?= hc_e(hc_url($otherKey)) ?>" style="display:block;margin-top:24px">

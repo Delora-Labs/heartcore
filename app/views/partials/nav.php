@@ -9,12 +9,15 @@ $logo = '<span class="hc-logo">' . $logoSvg
 
 $studioChildren = ['vozdovac', 'dedinje'];
 $eduChildren = ['edu-klasicni', 'edu-savremeni'];
+// With Studio II hidden there is one studio: a plain "Studio" link, no dropdown.
+$twoStudios = hc_studio_visible('dedinje');
 ?>
 <header class="hc-header">
   <div class="hc-header__inner">
     <a href="<?= hc_e(hc_url('home')) ?>" aria-label="HeartCore - početna"><?= $logo ?></a>
 
     <nav class="hc-nav" aria-label="Glavna navigacija">
+      <?php if ($twoStudios): ?>
       <div class="hc-nav__item">
         <a href="<?= hc_e(hc_url('vozdovac')) ?>" class="hc-nav__link<?= hc_is_active($page, 'studiji', $studioChildren) ? ' is-active' : '' ?>">
           Studiji
@@ -25,6 +28,9 @@ $eduChildren = ['edu-klasicni', 'edu-savremeni'];
           <span class="hc-nav__soon" aria-disabled="true">HeartCore Classical <small>· uskoro</small></span>
         </div></div>
       </div>
+      <?php else: ?>
+      <a href="<?= hc_e(hc_url('vozdovac')) ?>" class="hc-nav__link<?= $page === 'vozdovac' ? ' is-active' : '' ?>">Studio</a>
+      <?php endif; ?>
 
       <a href="<?= hc_e(hc_url('metoda')) ?>" class="hc-nav__link<?= $page === 'metoda' ? ' is-active' : '' ?>">O Pilates metodi</a>
       <a href="<?= hc_e(hc_url('about')) ?>" class="hc-nav__link<?= $page === 'about' ? ' is-active' : '' ?>">O nama</a>
@@ -38,7 +44,7 @@ $eduChildren = ['edu-klasicni', 'edu-savremeni'];
         </a>
         <div class="hc-nav__dropdown"><div class="hc-nav__dropdown-inner">
           <a href="<?= hc_e(hc_url('edu-klasicni')) ?>">Klasični pilates</a>
-          <a href="<?= hc_e(hc_url('edu-savremeni')) ?>">Savremeni pilates i reformer</a>
+          <a href="<?= hc_e(hc_url('edu-savremeni')) ?>">Savremeni pilates</a>
         </div></div>
       </div>
 
@@ -62,11 +68,15 @@ $eduChildren = ['edu-klasicni', 'edu-savremeni'];
     </button>
   </div>
   <nav class="hc-mobile__nav" aria-label="Mobilna navigacija">
+    <?php if ($twoStudios): ?>
     <div>
       <div class="hc-mobile__group-label">Studiji</div>
       <a class="lvl2" href="<?= hc_e(hc_url('vozdovac')) ?>">HeartCore - Voždovac</a>
       <span class="lvl2 is-soon" aria-disabled="true">HeartCore Classical · uskoro</span>
     </div>
+    <?php else: ?>
+    <div><a class="lvl1" href="<?= hc_e(hc_url('vozdovac')) ?>">Studio</a></div>
+    <?php endif; ?>
     <div><a class="lvl1" href="<?= hc_e(hc_url('metoda')) ?>">O Pilates metodi</a></div>
     <div><a class="lvl1" href="<?= hc_e(hc_url('about')) ?>">O nama</a></div>
     <div><a class="lvl1" href="<?= hc_e(hc_url('dragana')) ?>">Dragana Kanjevac</a></div>
@@ -74,7 +84,7 @@ $eduChildren = ['edu-klasicni', 'edu-savremeni'];
     <div>
       <div class="hc-mobile__group-label">Edukacija</div>
       <a class="lvl2" href="<?= hc_e(hc_url('edu-klasicni')) ?>">Klasični pilates</a>
-      <a class="lvl2" href="<?= hc_e(hc_url('edu-savremeni')) ?>">Savremeni pilates i reformer</a>
+      <a class="lvl2" href="<?= hc_e(hc_url('edu-savremeni')) ?>">Savremeni pilates</a>
     </div>
     <div style="border-bottom:0;margin-top:32px"><?= hc_btn('kontakt', 'Zakažite čas', 'invert') ?></div>
   </nav>

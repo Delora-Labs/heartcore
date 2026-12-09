@@ -58,7 +58,7 @@ data/                 originals and supplied documents (not committed, not serve
 | --- | --- |
 | `/` | Početna |
 | `/studio/vozdovac` | HeartCore — Voždovac |
-| `/studio/dedinje` | HeartCore Classical *(USKORO)* |
+| `/studio/dedinje` | HeartCore Classical *(USKORO)*, hidden for now, see Notes |
 | `/o-pilates-metodi` | O Pilates metodi |
 | `/o-nama` | O nama (misija, vizija, instruktori) |
 | `/dragana-kanjevac` | Dragana Kanjevac (vlasnica) |
@@ -91,6 +91,11 @@ them in `data/media` (the default `--src`) or pass their folder.
 - Reels on the home page play with sound on click and turn to colour while playing.
 
 ## Notes / pending assets
+
+- Studio II (HeartCore Classical, Dedinje) is hidden until its opening date is
+  known: `'visible' => false` on the `dedinje` studio in `app/data.php`. Setting
+  it to `true` brings back the nav dropdown, the home and footer entries, the
+  contact card, `/studio/dedinje` and its sitemap entry.
 
 - The instructor portraits (Iva, Milena, Jana) and the Joseph Pilates photo come
   from the earlier photo set; the new shoot has no individual instructor portraits.

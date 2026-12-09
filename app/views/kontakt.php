@@ -57,6 +57,7 @@ $val = fn($k) => hc_e($v[$k] ?? '');
                 </div>
               </div>
 
+              <?php if (hc_studio_visible('dedinje')): ?>
               <div class="field">
                 <label>Studio</label>
                 <div class="studio-toggle" data-studio-toggle>
@@ -66,6 +67,9 @@ $val = fn($k) => hc_e($v[$k] ?? '');
                 </div>
                 <input type="hidden" name="studio" data-studio-input value="<?= hc_e($studio) ?>">
               </div>
+              <?php else: ?>
+              <input type="hidden" name="studio" value="vozdovac">
+              <?php endif; ?>
 
               <div class="field<?= isset($err['poruka']) ? ' field--error' : '' ?>">
                 <label>Poruka <span class="field__req">*</span></label>
@@ -96,12 +100,14 @@ $val = fn($k) => hc_e($v[$k] ?? '');
                 <?php endforeach; ?>
               </div>
             </div>
+            <?php if (hc_studio_visible('dedinje')): ?>
             <div class="contact-block">
               <h3>HeartCore Classical</h3>
               <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
                 <div class="row"><span>Status</span><span>Uskoro otvaramo</span></div>
               </div>
             </div>
+            <?php endif; ?>
           </div>
         </div>
       </div>

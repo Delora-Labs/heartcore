@@ -75,13 +75,14 @@ function hc_render(string $view, string $page, array $seo = [], array $vars = []
 Flight::route('GET /', function () {
     hc_render('home', 'home', [
         'title'       => 'HeartCore Studio - Pilates Beograd | Klasični i savremeni pilates',
-        'description' => 'HeartCore je boutique pilates studio u Beogradu. Klasični i savremeni pilates, individualni i grupni časovi na originalnoj opremi. Studio Voždovac, i uskoro drugi studio.',
+        'description' => 'HeartCore je boutique pilates studio u Beogradu. Klasični i savremeni pilates, individualni i grupni časovi na originalnoj opremi. Studio Voždovac'
+                         . (hc_studio_visible('dedinje') ? ', i uskoro drugi studio.' : '.'),
     ]);
 });
 
 Flight::route('GET /studio/@key', function (string $key) {
     $data = Flight::get('hc.data');
-    if (!isset($data['studios'][$key])) {
+    if (!isset($data['studios'][$key]) || !hc_studio_visible($key)) {
         Flight::notFound();
         return;
     }
@@ -117,7 +118,7 @@ Flight::route('GET /dragana-kanjevac', function () {
 Flight::route('GET /usluge', function () {
     hc_render('usluge', 'usluge', [
         'title'       => 'Usluge i cenovnik - Pilates programi | HeartCore',
-        'description' => 'Individualni, duo, trio i grupni pilates časovi, specijalizovani programi i cenovnik HeartCore studija.',
+        'description' => "Individualni, duo, Joe's Gym i grupni pilates časovi, mix paketi, specijalizovani programi i cenovnik HeartCore studija.",
     ]);
 });
 
@@ -132,7 +133,7 @@ Flight::route('GET /edukacija/@slug', function (string $slug) {
     $edu = $data['education'][$key];
     hc_render('edukacija', $key, [
         'title'       => $edu['title'] . ' - Edukacija | HeartCore',
-        'description' => mb_substr($edu['intro'], 0, 155),
+        'description' => $edu['description'] ?? mb_substr($edu['intro'], 0, 155),
     ], ['edu' => $edu]);
 });
 
@@ -161,7 +162,11 @@ Flight::route('GET /sitemap.xml', function () {
     $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
     $base = "$scheme://$host";
     Flight::response()->header('Content-Type', 'application/xml; charset=utf-8');
-    $urls = array_values(hc_routes());
+    $urls = [];
+    foreach (hc_routes() as $key => $u) {
+        if (isset(Flight::get('hc.data')['studios'][$key]) && !hc_studio_visible($key)) continue;
+        $urls[] = $u;
+    }
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($urls as $u) {

@@ -8,7 +8,10 @@ return [
 
     /* ── Studios ─────────────────────────────────────────────
        Change requests #2 & #8: two studios - HeartCore Voždovac (live) and
-       HeartCore Classical - Dedinje (not open yet → "USKORO"). */
+       HeartCore Classical - Dedinje (not open yet → "USKORO").
+       'visible' => false hides a studio everywhere (nav, footer, home, contact,
+       its page and the sitemap). Studio II is hidden until its opening date is
+       known (client request, Dec 2026); set it to true to bring it all back. */
     'studios' => [
         'vozdovac' => [
             'key'     => 'vozdovac',
@@ -18,10 +21,11 @@ return [
             'eyebrow' => 'Studio I · Voždovac',
             'tagline' => 'Matični studio.',
             'lead'    => 'Prvi studio u okviru HeartCore koncepta, osnovan 2020. godine. Mesto gde se pilates metoda primenjuje sistemski i dosledno, sa fokusom na zdrav pokret, preciznost i dugoročne rezultate. Ovde možete vežbati i savremeni i klasični pilates.',
-            'body'    => 'Prostor osmišljen za fokus i povezivanje uma i tela. Studio je obasjan prirodnom svetlošću sa pogledom na ceo grad i Hram Svetog Save. Naš fokus je na znanju uz korišćenje najkvalitetnije opreme. Reformeri su jednog od najpoznatiji brandova savremene opreme Balanced Body, a klasična  oprema branda Tecno pilates.',
+            'body'    => 'Prostor osmišljen za fokus i povezivanje uma i tela. Studio je obasjan prirodnom svetlošću sa pogledom na ceo grad i Hram Svetog Save. Naš fokus je na znanju uz korišćenje najkvalitetnije opreme. Reformeri su jednog od najpoznatiji brandova savremene opreme Balanced Body, a klasična oprema brandova Tecno pilates i Legacy.',
             'addr'    => 'Vojvode Stepe 259, 11000 Beograd',
             'spec'    => [
-                 'Reformer', 'Mat', 'Cadillac', 'Wunda Chair', 'Combo Chair', 'Big Barrel', 'Spine Corrector', 'Pedi Pole',
+                'Reformer', 'Mat', 'Cadillac', 'Wunda Chair', 'High Chair', 'Baby Chair',
+                'Big Barrel', 'Small Barrel', 'Spine Corrector', 'Pedi Pole', 'Wall', 'Push Up Devices',
             ],
             // [0] home card, [1..3] studio page gallery
             'photos'  => ['vozdovac-card', 'vozdovac-gallery-1', 'vozdovac-gallery-2', 'vozdovac-gallery-3'],
@@ -30,6 +34,7 @@ return [
         'dedinje' => [
             'key'     => 'dedinje',
             'open'    => false,
+            'visible' => false,
             'name'    => 'HeartCore Classical',
             'place'   => 'Uskoro',
             'eyebrow' => 'Studio II · Uskoro',
@@ -64,8 +69,8 @@ return [
         ],
         [
             'no' => '03', 'title' => 'Specijalizovani programi',
-            'body' => 'Ciljani programi: Kifoza fix, Pilates legs, Teens pilates i Wall Unit. Pažljivo osmišljeni časovi za posturu, snagu i specifične potrebe različitih grupa vežbača.',
-            'tag' => 'Grupe do 5',
+            'body' => 'Ciljani programi: Kifoza fix, Pilates legs i Teens pilates. Pažljivo osmišljeni časovi za posturu, snagu i specifične potrebe različitih grupa vežbača.',
+            'tag' => 'Grupe do 4',
             'photo' => 'svc-group',
         ],
     ],
@@ -181,13 +186,13 @@ return [
         ['group' => 'Individualni i duo', 'name' => 'Individualni - savremeni pilates', 'desc' => 'Časovi prema individualnim potrebama klijenata, rad na reformeru.', 'options' => [['1 čas', '4.800 RSD'], ['8 časova', '31.000 RSD']]],
         ['group' => 'Individualni i duo', 'name' => 'Duo - klasični pilates', 'desc' => 'Dve osobe približno sličnog nivoa, uz upotrebu svih pilates aparatusa.', 'options' => [['', 'Na upit']]],
         ['group' => 'Individualni i duo', 'name' => 'Duo - savremeni pilates', 'desc' => 'Dve osobe približno sličnog nivoa, uz upotrebu reformera.', 'options' => [['1 čas', '7.000 RSD'], ['8 časova', '43.000 RSD']]],
-        ['group' => 'Individualni i duo', 'name' => 'Trio - klasični pilates', 'desc' => 'Tri osobe približno sličnog nivoa, uz upotrebu svih pilates aparatusa.', 'options' => [['', 'Na upit']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Grupni - savremeni pilates', 'desc' => 'Grupe do 5 vežbača, vežbanje na reformeru.', 'options' => [['8 časova', '12.000 RSD'], ['10 časova', '14.000 RSD'], ['12 časova', '16.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Kifoza fix - specijalizovan program', 'desc' => 'Grupa do 5 vežbača; čas fokusiran na jačanje leđa, otvaranje grudi i poboljšanje cele posture.', 'options' => [['8 časova', '12.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Pilates legs - specijalizovan program', 'desc' => 'Grupa do 5 vežbača; akcenat na jačanje donjeg dela tela i integraciju centra sa donjim delom tela.', 'options' => [['8 časova', '12.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Teens pilates - specijalizovan program', 'desc' => 'Grupa do 5 tinejdžera (13–19 godina); čas usmeren na poboljšanje posture i jačanje celokupnog tela.', 'options' => [['8 časova', '12.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Wall Unit - klasični pilates', 'desc' => 'Grupa do 4 vežbača; kombinacija Mat i Cadillac repertoara.', 'options' => [['prvi grupni čas', '1.500 RSD'], ['pojedinačni čas', '2.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Vikend paket - savremeni pilates', 'desc' => 'Grupa do 5 vežbača; vežbanje ograničeno na vikend.', 'options' => [['8 časova', '8.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => "Joe's Gym - klasični pilates", 'desc' => 'Četiri osobe približno sličnog nivoa, uz upotrebu svih pilates aparatusa.', 'options' => [['1 čas (drop in)', '4.500 RSD'], ['6 časova', '25.000 RSD'], ['8 časova', '32.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Mix paket - klasični i savremeni pilates', 'desc' => 'Kombinacija časova klasičnog i savremenog pilatesa u jednom paketu.', 'options' => [['3 klasična + 3 savremena', '17.500 RSD'], ['3 klasična + 5 savremenih', '20.000 RSD'], ['4 klasična + 4 savremena', '22.500 RSD'], ['5 klasičnih + 3 savremena', '25.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Grupni - savremeni pilates', 'desc' => 'Grupe do 4 vežbača, vežbanje na reformeru.', 'options' => [['8 časova', '12.000 RSD'], ['10 časova', '14.000 RSD'], ['12 časova', '16.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Kifoza fix - specijalizovan program', 'desc' => 'Grupa do 4 vežbača; čas fokusiran na jačanje leđa, otvaranje grudi i poboljšanje cele posture.', 'options' => [['8 časova', '12.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Pilates legs - specijalizovan program', 'desc' => 'Grupa do 4 vežbača; akcenat na jačanje donjeg dela tela i integraciju centra sa donjim delom tela.', 'options' => [['8 časova', '12.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Teens pilates - specijalizovan program', 'desc' => 'Grupa do 4 tinejdžera (13-19 godina); čas usmeren na poboljšanje posture i jačanje celokupnog tela.', 'options' => [['8 časova', '12.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Vikend paket - savremeni pilates', 'desc' => 'Grupa do 4 vežbača; vežbanje ograničeno na vikend.', 'options' => [['8 časova', '8.000 RSD']]],
     ],
 
     /* ── Education ──────────────────────────────────────────── */
@@ -197,41 +202,49 @@ return [
             'title' => 'Klasični pilates',
             'subtitle' => 'Edukacija za buduće učitelje',
             'photo' => 'edu-klasicni',
-            'intro' => 'Sveobuhvatan program edukacije iz klasičnog pilates sistema, verno čuvanje originalnog redosleda, anatomije pokreta i metodologije Jozefa Pilatesa, uz rad na svim pilates aparatusima.',
+            // Client request (Dec 2026): no program details on the site, they are
+            // given only in person; just the intro, "na upit" and the Zoom consult.
+            'intro' => 'Sveobuhvatan program edukacije klasičnog pilatesa uz poštovanje pilates sistema i upotrebu svih pilates aparatusa.',
             'meta' => [
-                ['Pristup', 'Klasični sistem'],
-                ['Format', 'Moduli + asistiranje'],
-                ['Lokacija', 'HeartCore - Voždovac'],
-                ['Cena', 'Na zahtev'],
-            ],
-            'modules' => [
-                ['I', 'Anatomija i biomehanika', 'Funkcionalna anatomija, mišićni lanci, biomehanika kičme i karlice.'],
-                ['II', 'Mat repertoar', 'Originalni redosled mat vežbi, sekvence i progresije.'],
-                ['III', 'Reformer & Cadillac', 'Originalna sekvenca opreme, prelazi, tempo dahu.'],
-                ['IV', 'Wunda Chair · Barrels', 'Mali aparati i barrel sekvenca, dopunski repertoar.'],
-                ['V', 'Asistiranje i predavanje', 'Mentorisano asistiranje na časovima, komunikacija sa klijentima.'],
-                ['VI', 'Završni ispit', 'Pisani, praktični i posmatrački deo. Sertifikacija.'],
+                ['Informacije', 'Na upit'],
+                ['Konsultacija', "Zoom, do 30\u{00A0}min"],
             ],
         ],
         'edu-savremeni' => [
             'key' => 'edu-savremeni',
-            'title' => 'Savremeni pilates i reformer',
+            'title' => 'Savremeni pilates',
             'subtitle' => 'Edukacija za instruktore',
             'photo' => 'edu-savremeni',
-            'intro' => 'Savremeni pristup pilates metodi spojen sa funkcionalnom anatomijom, kineziologijom i rehabilitacijom, za rad sa svim populacijama, uključujući povrede i postpartum.',
+            'intro' => '',
+            'description' => 'Edukacija za instruktore savremenog pilatesa: Reformer (oko 100 sati, tri nivoa, online i uživo) i Mat. HeartCore studio, Beograd.',
             'meta' => [
-                ['Pristup', 'Savremeni sistem'],
-                ['Format', 'Moduli + praktikum'],
+                ['Obuka', 'Reformer i Mat'],
+                ['Format', 'Online i uživo'],
                 ['Lokacija', 'HeartCore - Voždovac'],
                 ['Cena', 'Na zahtev'],
             ],
-            'modules' => [
-                ['I', 'Funkcionalna anatomija', 'Mišićna integracija, fascijalni sistem, posturalni obrasci.'],
-                ['II', 'Mat & ravni pokreta', 'Mat program kroz savremene principe, modifikacije, progresije.'],
-                ['III', 'Reformer fundamentals', 'Osnovna i napredna sekvenca, spring rezistence, prelazi.'],
-                ['IV', 'Tower · Chair · Barrel', 'Programi na svim aparatima i njihova integracija.'],
-                ['V', 'Specijalne populacije', 'Trudnoća, postpartum, osteoporoza, povrede kičme.'],
-                ['VI', 'Praktikum i ispit', 'Sati posmatranja, mentorisanje, finalna sertifikacija.'],
+            // Each program: lines of text, then what it includes.
+            'programs' => [
+                [
+                    'title' => 'Reformer',
+                    'lines' => [
+                        'Kombinovani model: online i uživo seminari.',
+                        'Program obuhvata oko 100 sati.',
+                        'Tri nivoa: početni, srednji i napredni.',
+                    ],
+                    'includes' => [
+                        'Posmatranje časova u studiju', 'Online coaching', 'Praksa', 'Grupni časovi',
+                        'Individualni čas', 'Priručnik', 'Viber grupa za podršku', 'Biblioteka varijacija osnovnih vežbi',
+                    ],
+                ],
+                [
+                    'title' => 'Mat',
+                    'lines' => [
+                        'Dva uživo seminara.',
+                        'Sva tri nivoa (početni, srednji i napredni) i prepilates.',
+                    ],
+                    'includes' => ['Online coaching', 'Grupni časovi', 'Praksa'],
+                ],
             ],
         ],
     ],
