@@ -45,18 +45,36 @@
   }
 
   /* ── Video ───────────────────────────────────────────────
-     Background clips never play with reduced motion or Save-Data: the poster
-     frame stays. Clips pause while off screen. */
+     No clip loads with Save-Data: the poster frame stays. The small muted loops
+     also stay still with reduced motion; the home hero plays anyway (the client
+     wants the landing clip moving). Clips pause while off screen. If the browser
+     refuses to autoplay (iOS Low Power Mode, strict autoplay settings), the clip
+     starts on the visitor's first tap, click or key press. */
   var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
-  var allowMotion = !mq("(prefers-reduced-motion: reduce)") &&
-    !(navigator.connection && navigator.connection.saveData);
-  var tryPlay = function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+  var allowVideo = !(navigator.connection && navigator.connection.saveData);
+  var allowMotion = allowVideo && !mq("(prefers-reduced-motion: reduce)");
+
+  var blocked = [];
+  var onGesture = function () {
+    ["touchend", "click", "keydown"].forEach(function (t) { document.removeEventListener(t, onGesture, true); });
+    var list = blocked; blocked = [];
+    list.forEach(function (v) { if (v.hcVisible !== false) v.play(); });
+  };
+  var tryPlay = function (v) {
+    var p = v.play();
+    if (p && p.catch) p.catch(function (err) {
+      if (!err || err.name !== "NotAllowedError" || blocked.indexOf(v) !== -1) return;
+      if (!blocked.length) ["touchend", "click", "keydown"].forEach(function (t) { document.addEventListener(t, onGesture, true); });
+      blocked.push(v);
+    });
+  };
 
   var onScreen = null;
-  if (allowMotion && "IntersectionObserver" in window) {
+  if (allowVideo && "IntersectionObserver" in window) {
     onScreen = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var v = en.target;
+        v.hcVisible = en.isIntersecting;
         if (en.isIntersecting) tryPlay(v);
         else v.pause();
       });
@@ -80,6 +98,7 @@
       tryPlay(hero);
     };
     hero.addEventListener("playing", function () { hero.classList.add("is-playing"); });
+    hero.muted = true; // muted autoplay is allowed everywhere; set the property, not only the attribute
     startHero();
     onScreen.observe(hero);
     var portrait = window.matchMedia("(orientation: portrait)");
@@ -87,7 +106,7 @@
   }
 
   /* Muted loops in photo frames (hc_video) */
-  if (onScreen) {
+  if (onScreen && allowMotion) {
     document.querySelectorAll("video[data-autoplay]").forEach(function (v) { onScreen.observe(v); });
   }
 

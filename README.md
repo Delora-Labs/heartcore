@@ -84,9 +84,12 @@ them in `data/media` (the default `--src`) or pass their folder.
 
 - Photos and clips are shown in black and white by one CSS variable,
   `--hc-media-filter` in `assets/css/site.css`. Set it to `none` for colour.
+  The home hero clip is the exception: it stays in its original colour.
 - Home hero: a landscape clip (720p, or 1080p on large/dense screens) and a
   vertical cut for portrait phones, picked and started by `assets/js/site.js`.
-  The poster frame shows first; nothing plays with reduced motion or Save-Data.
+  The poster frame shows first. The hero plays even with reduced motion (the
+  client wants it moving); nothing plays with Save-Data. If the browser blocks
+  autoplay (iOS Low Power Mode), it starts on the first tap, click or key press.
 - `hc_video()` loops (O nama, O Pilates metodi) load and play only while on screen.
 - Reels on the home page play with sound on click and turn to colour while playing.
 
@@ -97,7 +100,7 @@ them in `data/media` (the default `--src`) or pass their folder.
   it to `true` brings back the nav dropdown, the home and footer entries, the
   contact card, `/studio/dedinje` and its sitemap entry.
 
-- The instructor portraits (Iva, Milena, Jana) and the Joseph Pilates photo come
+- The instructor portraits (Milena, Jana) and the Joseph Pilates photo come
   from the earlier photo set; the new shoot has no individual instructor portraits.
 - The contact form logs to `storage/contact-messages.log`. To send real e-mail,
   swap the file write in `app/contact.php` for `mail()` / an SMTP library.

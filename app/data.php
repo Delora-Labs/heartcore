@@ -20,7 +20,7 @@ return [
             'place'   => 'Voždovac',
             'eyebrow' => 'Studio I · Voždovac',
             'tagline' => 'Matični studio.',
-            'lead'    => 'Prvi studio u okviru HeartCore koncepta, osnovan 2020. godine. Mesto gde se pilates metoda primenjuje sistemski i dosledno, sa fokusom na zdrav pokret, preciznost i dugoročne rezultate. Ovde možete vežbati i savremeni i klasični pilates.',
+            'lead'    => 'Prvi studio u okviru HeartCore koncepta, osnovan 2020. godine. Mesto gde se pilates metoda primenjuje sistemski i dosledno, sa fokusom na preciznost i dugoročne rezultate. Ovde možete vežbati i savremeni i klasični pilates.',
             'body'    => 'Prostor osmišljen za fokus i povezivanje uma i tela. Studio je obasjan prirodnom svetlošću sa pogledom na ceo grad i Hram Svetog Save. Naš fokus je na znanju uz korišćenje najkvalitetnije opreme. Reformeri su jednog od najpoznatiji brandova savremene opreme Balanced Body, a klasična oprema brandova Tecno pilates i Legacy.',
             'addr'    => 'Vojvode Stepe 259, 11000 Beograd',
             'spec'    => [
@@ -79,7 +79,7 @@ return [
     'reels' => [
         ['video' => 'reel-klasicni',     'title' => 'Klasični pilates'],
         ['video' => 'reel-joes-gym',     'title' => "Joe's Gym"],
-        ['video' => 'reel-individualni', 'title' => 'Individualni trening'],
+        ['video' => 'reel-individualni', 'title' => 'Individualni čas'],
     ],
 
     /* ── Method (O Pilates metodi) ──────────────────────────── */
@@ -160,12 +160,6 @@ return [
             'photo' => 'team-jana',
             'bio'  => 'Jana je instruktorka sa strašću za pilatesom, koja svojim pristupom inspiriše i motiviše svakog vežbača. Vodi grupne časove savremenog pilatesa, a njeni časovi donose prepoznatljivu energiju, pozitivnu atmosferu i motivaciju. Jana je trenutno na edukaciji za klasični pilates, što njenim časovima daje posebnu preciznost, fokus na to da vežbači pravilno izvode vežbe i razumeju svaki pokret. Kroz motivaciju i pažljiv pristup, njeni časovi ostavljaju vežbače sa snažnim osećajem postignuća, samopouzdanja i zadovoljstva nakon svakog treninga.',
         ],
-        [
-            'name' => 'Iva',
-            'role' => 'Instruktor savremenog pilatesa',
-            'photo' => 'jana-canva',
-            'bio'  => 'Iva je ljubav prema pilatesu otkrila prvo kao dugogodišnji vežbač kod Dragane u studiju. Vodi grupne časove savremenog pilatesa koji donose prepoznatljivu energiju, pozitivnu atmosferu i motivaciju. Završila je osnovne studije psihologije i trenutno je na master studijama, što joj omogućava da duboko razume potrebe svojih klijenata i prilagodi svaki čas njihovim individualnim ciljevima. Iva se fokusira na to da vežbači, kroz svaki pokret, dožive puni potencijal svog tela, dok istovremeno razvijaju mentalnu snagu.',
-        ]
     ],
 
     /* ── Mission & vision ───────────────────────────────────── */
@@ -186,13 +180,19 @@ return [
         ['group' => 'Individualni i duo', 'name' => 'Individualni - savremeni pilates', 'desc' => 'Časovi prema individualnim potrebama klijenata, rad na reformeru.', 'options' => [['1 čas', '4.800 RSD'], ['8 časova', '31.000 RSD']]],
         ['group' => 'Individualni i duo', 'name' => 'Duo - klasični pilates', 'desc' => 'Dve osobe približno sličnog nivoa, uz upotrebu svih pilates aparatusa.', 'options' => [['', 'Na upit']]],
         ['group' => 'Individualni i duo', 'name' => 'Duo - savremeni pilates', 'desc' => 'Dve osobe približno sličnog nivoa, uz upotrebu reformera.', 'options' => [['1 čas', '7.000 RSD'], ['8 časova', '43.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => "Joe's Gym - klasični pilates", 'desc' => 'Četiri osobe približno sličnog nivoa, uz upotrebu svih pilates aparatusa.', 'options' => [['1 čas (drop in)', '4.500 RSD'], ['6 časova', '25.000 RSD'], ['8 časova', '32.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Mix paket - klasični i savremeni pilates', 'desc' => 'Kombinacija časova klasičnog i savremenog pilatesa u jednom paketu.', 'options' => [['3 klasična + 3 savremena', '17.500 RSD'], ['3 klasična + 5 savremenih', '20.000 RSD'], ['4 klasična + 4 savremena', '22.500 RSD'], ['5 klasičnih + 3 savremena', '25.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Grupni - savremeni pilates', 'desc' => 'Grupe do 4 vežbača, vežbanje na reformeru.', 'options' => [['8 časova', '12.000 RSD'], ['10 časova', '14.000 RSD'], ['12 časova', '16.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Kifoza fix - specijalizovan program', 'desc' => 'Grupa do 4 vežbača; čas fokusiran na jačanje leđa, otvaranje grudi i poboljšanje cele posture.', 'options' => [['8 časova', '12.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Pilates legs - specijalizovan program', 'desc' => 'Grupa do 4 vežbača; akcenat na jačanje donjeg dela tela i integraciju centra sa donjim delom tela.', 'options' => [['8 časova', '12.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Teens pilates - specijalizovan program', 'desc' => 'Grupa do 4 tinejdžera (13-19 godina); čas usmeren na poboljšanje posture i jačanje celokupnog tela.', 'options' => [['8 časova', '12.000 RSD']]],
-        ['group' => 'Grupni i specijalizovani', 'name' => 'Vikend paket - savremeni pilates', 'desc' => 'Grupa do 4 vežbača; vežbanje ograničeno na vikend.', 'options' => [['8 časova', '8.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => "Joe's Gym - klasični pilates", 'desc' => 'Grupni čas do 4 osobe, uz upotrebu svih pilates aparatusa.', 'options' => [['Drop in čas', '4.500 RSD'], ['6 časova', '25.000 RSD'], ['8 časova', '32.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Mix paket - klasični i savremeni pilates', 'desc' => 'Grupni časovi klasičnog i savremenog pilatesa u jednom paketu.', 'options' => [['3 klasična + 3 savremena', '17.500 RSD'], ['3 klasična + 5 savremenih', '20.000 RSD'], ['4 klasična + 4 savremena', '22.500 RSD'], ['5 klasičnih + 3 savremena', '25.000 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Grupni - savremeni pilates', 'desc' => 'Grupe do 4 vežbača, vežbanje na reformeru.', 'options' => [['8 časova', '13.500 RSD'], ['10 časova', '15.500 RSD'], ['12 časova', '17.500 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Kifoza fix - specijalizovan program', 'desc' => 'Grupa do 4 vežbača; čas fokusiran na jačanje leđa, otvaranje grudi i poboljšanje cele posture.', 'options' => [['8 časova', '13.500 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Pilates legs - specijalizovan program', 'desc' => 'Grupa do 4 vežbača; akcenat na jačanje donjeg dela tela i integraciju centra sa donjim delom tela.', 'options' => [['8 časova', '13.500 RSD']]],
+        ['group' => 'Grupni i specijalizovani', 'name' => 'Teens pilates - specijalizovan program', 'desc' => 'Grupa do 4 tinejdžera (13-19 godina); čas usmeren na poboljšanje posture i jačanje celokupnog tela.', 'options' => [['8 časova', '13.500 RSD']]],
+    ],
+
+    // Membership rules, shown under the price table (client request, Dec 2026).
+    'pricing_rules' => [
+        'Sve članarine važe 30 dana.',
+        'Časovi u popodnevnoj smeni otkazuju se najkasnije 12 sati ranije, a časovi u prepodnevnoj smeni do 12 časova (podne) prethodnog dana. U suprotnom se čas računa kao iskorišćen, bez obzira na razlog otkazivanja.',
+        'Članarine se ne mogu prenositi na druga lica.',
     ],
 
     /* ── Education ──────────────────────────────────────────── */
@@ -203,11 +203,11 @@ return [
             'subtitle' => 'Edukacija za buduće učitelje',
             'photo' => 'edu-klasicni',
             // Client request (Dec 2026): no program details on the site, they are
-            // given only in person; just the intro, "na upit" and the Zoom consult.
-            'intro' => 'Sveobuhvatan program edukacije klasičnog pilatesa uz poštovanje pilates sistema i upotrebu svih pilates aparatusa.',
+            // given only in person; just the intro, "na upit" and the online consult.
+            'intro' => 'Sveobuhvatan program edukacije iz klasičnog pilates sistema, verno čuvanje originalnih vežbi, redosleda i metodologije Jozefa Pilatesa, uz rad na svim pilates aparatusima.',
             'meta' => [
                 ['Informacije', 'Na upit'],
-                ['Konsultacija', "Zoom, do 30\u{00A0}min"],
+                ['Konsultacija', "Online, do 30\u{00A0}min"],
             ],
         ],
         'edu-savremeni' => [
@@ -216,7 +216,7 @@ return [
             'subtitle' => 'Edukacija za instruktore',
             'photo' => 'edu-savremeni',
             'intro' => '',
-            'description' => 'Edukacija za instruktore savremenog pilatesa: Reformer (oko 100 sati, tri nivoa, online i uživo) i Mat. HeartCore studio, Beograd.',
+            'description' => 'Edukacija za instruktore savremenog pilatesa: Reformer (online i uživo, 3 seminara) i Mat (2 seminara uživo). HeartCore studio, Beograd.',
             'meta' => [
                 ['Obuka', 'Reformer i Mat'],
                 ['Format', 'Online i uživo'],
@@ -228,22 +228,22 @@ return [
                 [
                     'title' => 'Reformer',
                     'lines' => [
-                        'Kombinovani model: online i uživo seminari.',
-                        'Program obuhvata oko 100 sati.',
-                        'Tri nivoa: početni, srednji i napredni.',
+                        'Kombinovani model: online i uživo.',
+                        '3 uživo seminara: početni, srednji i napredni.',
                     ],
                     'includes' => [
-                        'Posmatranje časova u studiju', 'Online coaching', 'Praksa', 'Grupni časovi',
-                        'Individualni čas', 'Priručnik', 'Viber grupa za podršku', 'Biblioteka varijacija osnovnih vežbi',
+                        'Online video materijal svih vežbi', 'Posmatranje online časova', 'Priručnik',
+                        'Grupni časovi', 'Individualni čas', 'Praksa sa ostalim polaznicima',
+                        'Online coaching', 'Studije slučaja', 'Viber zatvorena grupa',
                     ],
                 ],
                 [
                     'title' => 'Mat',
                     'lines' => [
-                        'Dva uživo seminara.',
-                        'Sva tri nivoa (početni, srednji i napredni) i prepilates.',
+                        '2 seminara uživo.',
+                        '3 nivoa: početni, srednji i napredni.',
                     ],
-                    'includes' => ['Online coaching', 'Grupni časovi', 'Praksa'],
+                    'includes' => ['Priručnik', 'Grupni časovi', 'Praksa sa ostalim polaznicima', 'Online coaching', 'Studije slučaja'],
                 ],
             ],
         ],

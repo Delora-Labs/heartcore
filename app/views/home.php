@@ -29,7 +29,7 @@ $single  = count($locKeys) === 1;
           Pokret koji te<br><em>vraća sebi.</em>
         </h1>
         <p <?= hc_reveal(500) ?> style="margin-top:clamp(16px,2.4vh,32px);max-width:560px;font-size:15px;line-height:1.7;color:rgba(250,250,250,.85)">
-          Klasičan i savremeni pilates na originalnoj opremi. Individualni časovi i male grupe u boutique studiju posvećenom autentičnoj metodi.
+          Klasičan i savremeni pilates na originalnoj opremi. Individualni časovi i male grupe u studiju posvećenom autentičnoj metodi.
         </p>
         <div <?= hc_reveal(700) ?> style="margin-top:clamp(22px,3vh,44px);display:flex;gap:16px;flex-wrap:wrap">
           <?= hc_btn('kontakt', 'Zakažite čas', 'invert') ?>
@@ -77,16 +77,11 @@ $single  = count($locKeys) === 1;
           <h2 <?= hc_reveal(100, 'hc-title hc-title--md') ?>>
             Studio posvećen <em>autentičnoj</em> pilates metodi.
           </h2>
-          <div <?= hc_reveal(250, 'grid two-col') ?> style="margin-top:40px;grid-template-columns:1.4fr 1fr;gap:clamp(32px,4vw,56px);align-items:start">
-            <p style="font-size:16px;line-height:1.85;color:var(--hc-grey-700)">
-              HeartCore je nastao iz uverenja da pilates nije trend, već praksa, disciplinovana, elegantna i duboko lična. Kroz pažljivo vođene časove i rad na originalnoj opremi, vraćamo telu njegovu prirodnu inteligenciju.
+          <div <?= hc_reveal(250, 'notice') ?> style="margin-top:40px;max-width:560px">
+            <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--hc-grey-700);margin-bottom:10px">Šest principa</div>
+            <p class="hc-serif hc-italic" style="font-size:19px;line-height:1.4;color:var(--hc-grey-700)">
+              <?= hc_e(implode(' · ', $data['method']['principles'])) ?>
             </p>
-            <div class="notice">
-              <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--hc-grey-700);margin-bottom:10px">Šest principa</div>
-              <p class="hc-serif hc-italic" style="font-size:19px;line-height:1.4;color:var(--hc-grey-700)">
-                <?= hc_e(implode(' · ', $data['method']['principles'])) ?>
-              </p>
-            </div>
           </div>
           <div <?= hc_reveal(400) ?> style="margin-top:40px"><?= hc_link_arrow('metoda', 'O Pilates metodi') ?></div>
         </div>

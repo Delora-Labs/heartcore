@@ -17,7 +17,7 @@ $icons = [
           </svg>
           <span><span class="hc-logo__name" style="color:var(--hc-white)">HeartCore</span><br><span class="hc-logo__sub" style="color:rgba(250,250,250,.55)">Studio · Beograd</span></span>
         </span>
-        <p class="hc-footer__brand-quote">Pokret koji se vraća sebi. Boutique pilates studio u srcu Beograda.</p>
+        <p class="hc-footer__brand-quote">Pokret koji te vraća sebi. Pilates studio u srcu Beograda.</p>
         <div class="hc-footer__socials">
           <?php foreach ($config['social'] as $s): ?>
             <a href="<?= hc_e($s['url']) ?>" target="_blank" rel="noopener" aria-label="<?= hc_e($s['name']) ?>">

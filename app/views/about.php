@@ -72,11 +72,11 @@
         </p>
       </div>
 
-      <div class="team-grid">
+      <div class="team-grid<?= count($data['team']) === 2 ? ' team-grid--2' : '' ?>">
         <?php foreach ($data['team'] as $i => $tm): ?>
           <article <?= hc_reveal($i * 80) ?>>
             <?php if (!empty($tm['photo'])): ?>
-              <?= hc_photo(['src' => $tm['photo'], 'ratio' => '4 / 5', 'alt' => $tm['name'], 'class' => ($tm['name'] === 'Iva' ? 'hc-photo--top' : '')]) ?>
+              <?= hc_photo(['src' => $tm['photo'], 'ratio' => '4 / 5', 'alt' => $tm['name']]) ?>
             <?php else: ?>
               <div class="team-card__photo team-monogram"><span><?= hc_e(mb_substr($tm['name'], 0, 1)) ?></span></div>
             <?php endif; ?>

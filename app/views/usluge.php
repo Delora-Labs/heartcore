@@ -44,6 +44,17 @@
         </tbody>
       </table>
 
+      <?php if (!empty($data['pricing_rules'])): ?>
+        <div <?= hc_reveal(150, 'svc-rules') ?>>
+          <?= hc_eyebrow('Važno') ?>
+          <ul class="check-list">
+            <?php foreach ($data['pricing_rules'] as $rule): ?>
+              <li><?= hc_diamond(8, 'var(--hc-grey-500)') ?> <span><?= hc_e($rule) ?></span></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
+
       <p <?= hc_reveal(200) ?> style="margin-top:48px;font-size:13px;line-height:1.8;color:var(--hc-grey-500);max-width:760px">
         Za sve programe i pakete kontaktirajte studio radi rasporeda i dostupnih termina.
       </p>

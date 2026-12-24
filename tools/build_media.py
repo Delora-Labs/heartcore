@@ -39,10 +39,10 @@ PHOTOS = {
     "svc-classical":      ("198A1595.jpg", 3 / 2, 1200, 0.50, 0.50),
     "svc-contemporary":   ("198A1537.jpg", 3 / 2, 1200, 0.50, 0.50),
     "svc-group":          ("198A1552.jpg", 3 / 2, 1200, 0.50, 0.50),
-    "dragana-home":       ("198A1432.jpg", 4 / 5, 1200, 0.50, 0.40),
+    "dragana-home":       ("198A1413.jpg", 4 / 5, 1200, 0.50, 0.40),
     # Dragana / O nama
     "dragana":            ("198A1402.jpg", 4 / 5, 1200, 0.50, 0.40),
-    "dragana-about":      ("198A1672.jpg", 4 / 5, 1200, 0.50, 0.40),
+    "dragana-about":      ("198A1690.jpg", 4 / 5, 1200, 0.50, 0.40),
     "about-mission":      ("198A1646.jpg", 3 / 4, 1200, 0.45, 0.50),
     # Studio Vozdovac
     "vozdovac-hero":      ("198A1742.jpg", None,  2000, 0.50, 0.50),
