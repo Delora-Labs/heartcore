@@ -1,5 +1,4 @@
-/vendor/*
-!/vendor/.htaccess
+/vendor/
 /composer.phar
 /storage/*.log
 /storage/*.php

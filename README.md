@@ -168,8 +168,9 @@ have to be measured again.
 
 Upload `index.php`, `app/` (without `app/config.php`) and `assets/` over the
 existing files. `vendor/`, `storage/`, `app/config.php` and the root `.htaccess`
-stay as they are on the server; the one file to add in `vendor/` is `vendor/.htaccess`,
-which closes that folder to browsers (`/vendor/composer/installed.json` must answer 403). `assets/.htaccess` is part of the upload: it sets
+stay as they are on the server. The root `.htaccess` there needs the line that closes
+`storage/`, `app/`, `vendor/` and `tools/` (see the copy in this repo);
+`/vendor/composer/installed.json` must answer 403. `assets/.htaccess` is part of the upload: it sets
 a one-year browser cache for static files (every link carries `?v=<file time>`).
 After a deploy check `curl -I https://<domain>/assets/js/site.js` for
 `cache-control: public, max-age=31536000, immutable`.

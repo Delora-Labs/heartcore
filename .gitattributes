@@ -1,3 +1,2 @@
 # Read by the web server on Linux: keep Unix line endings on every checkout.
 assets/.htaccess text eol=lf
-vendor/.htaccess text eol=lf
