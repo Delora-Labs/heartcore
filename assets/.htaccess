@@ -1,0 +1,44 @@
+# HeartCore - static files. This folder is uploaded with every deploy, so these
+# rules travel with the site (the .htaccess in the site root is kept on the server
+# and is never overwritten).
+#
+# Long browser caching. It is safe because every link to a file in this folder
+# carries the file's modification time (?v=...): a changed file gets a new address,
+# so nobody is left with an old copy.
+#
+# Every block is wrapped in IfModule: a server without the module skips the block
+# instead of answering with an error. After a deploy, check one file:
+#   curl -I https://draganakanjevac.rs/assets/js/site.js
+# and look for "cache-control: public, max-age=31536000, immutable". If the header
+# is missing the server ignores this file and the cache lifetime has to be set in
+# the hosting panel; if anything in /assets/ stops loading, delete this file.
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 year"
+    # The types in this folder are named one by one as well: a lifetime set for a
+    # single type higher up (the site root or the server settings) wins over the
+    # default above, and only a rule for the same type replaces it.
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType image/vnd.microsoft.icon "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType video/mp4 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType font/woff2 .woff2
+    AddType image/svg+xml .svg
+</IfModule>

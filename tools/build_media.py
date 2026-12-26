@@ -2,9 +2,11 @@
 """
 HeartCore media build: original photos and clips -> web assets.
 
-  photos  -> assets/img/<slot>.webp   (cropped to the slot's aspect, resized)
-  clips   -> assets/video/<name>.mp4  (H.264, 25 fps, faststart; muted unless audio)
-  posters -> assets/img/poster-<name>.webp (one frame of a clip)
+  photos  -> assets/img/<slot>.webp          (cropped to the slot's aspect, resized)
+             assets/img/<slot>-<width>w.webp narrower copies of the same crop (srcset)
+  clips   -> assets/video/<name>.mp4         (H.264, 25 fps, faststart; muted unless audio)
+  posters -> assets/img/poster-<name>.webp   (one frame of a clip), with copies as above
+  social  -> assets/img/og*.jpg              (1200x630 link previews)
 
 Each slot below is one line: to swap a photo, change its source file name and
 re-run. Only stale outputs are rebuilt (source newer than output), unless --force.
@@ -12,16 +14,19 @@ re-run. Only stale outputs are rebuilt (source newer than output), unless --forc
 Usage (from the project root):
   python tools/build_media.py --src "C:/path/to/originals"
   python tools/build_media.py --src ... --only home-intro svc-group --force
+  python tools/build_media.py --src ... --prune     (also delete copies no longer listed)
 
 Requires ffmpeg and ffprobe on PATH. Originals are not committed (see .gitignore:
 data/), the default --src is data/media.
 
 The team portraits (team-*.webp, jana-canva.webp) and joseph.webp came from the
-earlier, already processed photo set and are not rebuilt here.
+earlier, already processed photo set and are not rebuilt here; the narrower copies
+of the team portraits are scaled down from those finished files (DERIVED).
 """
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -44,12 +49,20 @@ PHOTOS = {
     "dragana":            ("198A1402.jpg", 4 / 5, 1200, 0.50, 0.40),
     "dragana-about":      ("198A1690.jpg", 4 / 5, 1200, 0.50, 0.40),
     "about-mission":      ("198A1646.jpg", 3 / 4, 1200, 0.45, 0.50),
-    # Studio Vozdovac
+    # Studio Vozdovac. The hero is a wide photo; on a phone held upright only its middle
+    # third shows, so phones get that part as a file of its own (vozdovac-hero-m). It is
+    # a little wider (3:5) than the frame ever is on a phone, so the picture is framed
+    # exactly as the wide photo was.
     "vozdovac-hero":      ("198A1742.jpg", None,  2000, 0.50, 0.50),
+    "vozdovac-hero-m":    ("198A1742.jpg", 3 / 5, 1080, 0.50, 0.50),
     "vozdovac-card":      ("198A1222.jpg", 4 / 3, 1400, 0.50, 0.50),
     "vozdovac-gallery-1": ("198A1749.jpg", 3 / 4, 1200, 0.55, 0.50),
-    "vozdovac-gallery-2": ("198A1221.jpg", 3 / 2, 1200, 0.50, 0.50),
-    "vozdovac-gallery-3": ("198A1764.jpg", 3 / 2, 1200, 0.50, 0.50),
+    # The two small gallery frames are nearly square (between 1.07:1 and 1.16:1, by
+    # screen width) and show the middle of a wide photo. The files are cut to 7:6, just
+    # wider than the frame ever is: the framing on the page is what a 3:2 file gave,
+    # without the sides nobody sees.
+    "vozdovac-gallery-2": ("198A1221.jpg", 7 / 6, 1080, 0.50, 0.50),
+    "vozdovac-gallery-3": ("198A1764.jpg", 7 / 6, 1080, 0.50, 0.50),
     # HeartCore Classical (not open yet: apparatus details, no room shots)
     "classical-card":     ("198A1790.jpg", 3 / 2, 1400, 0.50, 0.62),
     "classical-hero":     ("198A1732.jpg", None,  2000, 0.50, 0.50),
@@ -60,8 +73,51 @@ PHOTOS = {
     "edu-savremeni":      ("198A1497.jpg", 16 / 7, 1800, 0.50, 0.40),
 }
 
-# Social preview (og:image) stays JPEG and in colour: every platform reads it.
-OG = ("og", "198A1628.jpg", 1200, 630, 0.50, 0.42)
+# Narrower copies for srcset, written as <name>-<width>w.webp. The browser takes the
+# smallest file that still fills the frame on that screen, so a phone no longer
+# downloads the desktop file. The widths follow the frame each photo sits in (phone,
+# tablet and desktop column, plain and dense screens). hc_img() in app/helpers.php
+# offers every copy it finds: a width added or removed here needs no change in the
+# views. Keys are output names (posters with their "poster-" prefix).
+_PORTRAIT = (480, 560, 640, 720, 800, 1000)   # half a desktop column, the full width of a phone
+_CARD     = (360, 540, 720, 960)    # a third of the desktop row
+_GALLERY  = (400, 560, 720, 960)
+_GALLERY_S = (320, 400, 560, 720, 900)   # the two small gallery frames (1080 px files)
+_WIDE     = (480, 720, 960, 1280)   # full container width
+_POSTER   = (400, 540)              # upright 720 px frames of the clips
+COPIES = {
+    "home-intro": _PORTRAIT, "dragana-home": _PORTRAIT, "dragana": _PORTRAIT,
+    "dragana-about": _PORTRAIT, "about-mission": _PORTRAIT,
+    "svc-classical": _CARD, "svc-contemporary": _CARD, "svc-group": _CARD,
+    "vozdovac-hero": (1280, 1440, 1680),
+    "vozdovac-hero-m": (640, 800),
+    "vozdovac-card": _PORTRAIT,
+    "vozdovac-gallery-1": _GALLERY, "vozdovac-gallery-2": _GALLERY_S, "vozdovac-gallery-3": _GALLERY_S,
+    "method-detail": (240,),
+    "edu-klasicni": _WIDE, "edu-savremeni": _WIDE,
+    "poster-hero": (1280, 1680),
+    "poster-loop-reformer": _POSTER, "poster-loop-meditacija": _POSTER,
+    "poster-reel-klasicni": _POSTER, "poster-reel-joes-gym": _POSTER, "poster-reel-individualni": _POSTER,
+    # scaled down from the finished files (see DERIVED)
+    "team-milena": (400, 560, 720, 960),
+    "team-jana": (400, 560, 720),
+}
+
+# Finished assets without an original in the source folder (see the note at the top):
+# their narrower copies are scaled down from the asset itself.
+DERIVED = ("team-milena", "team-jana")
+
+# Social previews (og:image): 1200x630 JPEG, in colour, because every platform reads
+# that. name: (source, focus x, focus y). "og" is the default for every page;
+# hc_social_image() in app/seo.php uses og-<page> for a page when the file exists.
+OG_SIZE = (1200, 630)
+OG = {
+    "og":               ("198A1628.jpg", 0.50, 0.42),
+    "og-studio":        ("198A1742.jpg", 0.50, 0.50),
+    "og-dragana":       ("198A1402.jpg", 0.50, 0.30),
+    "og-edu-klasicni":  ("198A1304.jpg", 0.50, 0.45),
+    "og-edu-savremeni": ("198A1497.jpg", 0.50, 0.40),
+}
 
 # name: (source clip, width, height, crf, keep audio)
 VIDEOS = {
@@ -124,31 +180,56 @@ def stale(src, out, force):
     return force or not out.exists() or out.stat().st_mtime < src.stat().st_mtime
 
 
+def outputs(name, width):
+    """(width, file) for an asset and its narrower copies."""
+    copies = [w for w in COPIES.get(name, ()) if w < width]
+    return [(width, IMG_OUT / f"{name}.webp")] + [(w, IMG_OUT / f"{name}-{w}w.webp") for w in copies]
+
+
 def build_photo(src_dir, name, spec, force):
     file, aspect, width, fx, fy = spec
-    src, out = src_dir / file, IMG_OUT / f"{name}.webp"
-    if not stale(src, out, force):
-        return None
-    vf = ",".join(crop_filter(src, aspect, fx, fy) + [f"scale={width}:-2:flags=lanczos", "format=yuv420p"])
-    run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", vf, *WEBP, str(out)])
-    return out
+    src, crop, built = src_dir / file, None, []
+    for w, out in outputs(name, width):
+        if not stale(src, out, force):
+            continue
+        if crop is None:
+            crop = crop_filter(src, aspect, fx, fy)
+        vf = ",".join(crop + [f"scale={w}:-2:flags=lanczos", "format=yuv420p"])
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", vf, *WEBP, str(out)])
+        built.append(out)
+    return built
 
 
-def build_og(src_dir, force):
-    name, file, w, h, fx, fy = OG
+def build_derived(name, force):
+    """Narrower copies of a finished asset that has no original."""
+    src, built = IMG_OUT / f"{name}.webp", []
+    if not src.is_file():
+        sys.exit(f"{name}: asset not found: {src}")
+    for w, out in outputs(name, size_of(src)[0])[1:]:
+        if not stale(src, out, force):
+            continue
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(src),
+             "-vf", f"scale={w}:-2:flags=lanczos,format=yuv420p", *WEBP, str(out)])
+        built.append(out)
+    return built
+
+
+def build_og(src_dir, name, spec, force):
+    file, fx, fy = spec
+    w, h = OG_SIZE
     src, out = src_dir / file, IMG_OUT / f"{name}.jpg"
     if not stale(src, out, force):
-        return None
+        return []
     vf = ",".join(crop_filter(src, w / h, fx, fy) + [f"scale={w}:{h}:flags=lanczos"])
     run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", vf, "-q:v", "3", str(out)])
-    return out
+    return [out]
 
 
 def build_video(src_dir, name, spec, force):
     file, w, h, crf, audio = spec
     src, out = src_dir / file, VIDEO_OUT / f"{name}.mp4"
     if not stale(src, out, force):
-        return None
+        return []
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src),
            "-vf", f"scale={w}:{h}:flags=lanczos,fps=25,format=yuv420p",
            "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-profile:v", "high",
@@ -157,17 +238,29 @@ def build_video(src_dir, name, spec, force):
            "-movflags", "+faststart", "-map_metadata", "-1"]
     cmd += ["-c:a", "aac", "-b:a", "128k", "-ac", "2"] if audio else ["-an"]
     run(cmd + [str(out)])
-    return out
+    return [out]
 
 
 def build_poster(src_dir, name, spec, force):
     file, second, width = spec
-    src, out = src_dir / file, IMG_OUT / f"poster-{name}.webp"
-    if not stale(src, out, force):
-        return None
-    run(["ffmpeg", "-v", "error", "-y", "-ss", str(second), "-i", str(src), "-frames:v", "1",
-         "-vf", f"scale={width}:-2:flags=lanczos,format=yuv420p", *WEBP, str(out)])
-    return out
+    src, built = src_dir / file, []
+    for w, out in outputs(f"poster-{name}", width):
+        if not stale(src, out, force):
+            continue
+        run(["ffmpeg", "-v", "error", "-y", "-ss", str(second), "-i", str(src), "-frames:v", "1",
+             "-vf", f"scale={w}:-2:flags=lanczos,format=yuv420p", *WEBP, str(out)])
+        built.append(out)
+    return built
+
+
+def orphans():
+    """Copies on disk that COPIES no longer lists. hc_img() would still offer them."""
+    found = []
+    for f in sorted(IMG_OUT.glob("*-*w.webp")):
+        m = re.fullmatch(r"(.+)-(\d{3,4})w\.webp", f.name)
+        if m and int(m.group(2)) not in COPIES.get(m.group(1), ()):
+            found.append(f)
+    return found
 
 
 def main():
@@ -175,6 +268,7 @@ def main():
     ap.add_argument("--src", default=str(ROOT / "data" / "media"), help="folder with the original photos and clips")
     ap.add_argument("--only", nargs="*", help="build only these slot names")
     ap.add_argument("--force", action="store_true", help="rebuild even if the output is up to date")
+    ap.add_argument("--prune", action="store_true", help="delete narrower copies that are no longer listed in COPIES")
     args = ap.parse_args()
 
     for tool in ("ffmpeg", "ffprobe"):
@@ -192,16 +286,29 @@ def main():
     jobs = [(build_photo, n, s) for n, s in PHOTOS.items() if pick(n)]
     jobs += [(build_poster, n, s) for n, s in POSTERS.items() if pick(n) or pick(f"poster-{n}")]
     jobs += [(build_video, n, s) for n, s in VIDEOS.items() if pick(n)]
+    jobs += [(build_og, n, s) for n, s in OG.items() if pick(n)]
+
+    def report(name, built):
+        for out in built:
+            print(f"  built  {out.relative_to(ROOT)}  ({out.stat().st_size // 1024} KB)")
+        if not built:
+            print(f"  fresh  {name}")
 
     for fn, name, spec in jobs:
         missing = src_dir / spec[0]
         if not missing.is_file():
             sys.exit(f"{name}: source not found: {missing}")
-        out = fn(src_dir, name, spec, args.force)
-        print(f"  built  {out.relative_to(ROOT)}  ({out.stat().st_size // 1024} KB)" if out else f"  fresh  {name}")
-    if pick("og"):
-        out = build_og(src_dir, args.force)
-        print(f"  built  {out.relative_to(ROOT)}" if out else "  fresh  og")
+        report(name, fn(src_dir, name, spec, args.force))
+    for name in DERIVED:
+        if pick(name):
+            report(name, build_derived(name, args.force))
+
+    for f in orphans():
+        if args.prune:
+            f.unlink()
+            print(f"  pruned {f.relative_to(ROOT)}")
+        else:
+            print(f"  note   {f.relative_to(ROOT)} is not listed in COPIES (--prune deletes it)")
 
 
 if __name__ == "__main__":

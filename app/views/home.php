@@ -1,21 +1,27 @@
 <?php /** @var array $data @var array $config */
+if (!defined('HC_ROOT')) { http_response_code(404); exit; }
+
 // Studio II can be hidden ('visible' => false in app/data.php): then the hero strip and
 // the locations section show Voždovac alone.
 $locKeys = array_values(array_filter(['vozdovac', 'dedinje'], 'hc_studio_visible'));
 $single  = count($locKeys) === 1;
+
+// Hero poster: the landscape frame in three widths, the upright frame for portrait screens.
+$poster  = hc_img('poster-hero');
+$posterM = hc_img('poster-hero-m');
 ?>
-<main>
+<main id="sadrzaj" tabindex="-1">
   <!-- HERO -->
   <section style="position:relative;height:100vh;min-height:600px;color:var(--hc-white);overflow:hidden">
     <div class="hc-hero-media">
       <picture>
-        <source media="(orientation: portrait)" srcset="<?= hc_e(hc_asset('img/poster-hero-m.webp')) ?>">
-        <img src="<?= hc_e(hc_asset('img/poster-hero.webp')) ?>" alt="HeartCore pilates studio - Voždovac" fetchpriority="high" decoding="async">
+        <source media="(orientation: portrait)" srcset="<?= hc_e($posterM['src']) ?>" width="<?= $posterM['w'] ?>" height="<?= $posterM['h'] ?>">
+        <img<?= hc_img_attrs($poster, 'Pilates studio HeartCore na Voždovcu, Beograd', 'max(100vw, 178vh)', false, true) ?>>
       </picture>
       <!-- Background clip. site.js picks the file for the screen (landscape 720p/1080p,
            vertical cut on portrait phones) and starts it, never with reduced motion or
            Save-Data; it fades in over the poster frame once it is playing. -->
-      <video muted loop playsinline preload="none" aria-hidden="true" data-hero-video
+      <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video
         data-src="<?= hc_e(hc_asset('video/hero-720.mp4')) ?>"
         data-src-large="<?= hc_e(hc_asset('video/hero-1080.mp4')) ?>"
         data-src-portrait="<?= hc_e(hc_asset('video/hero-m.mp4')) ?>"></video>
@@ -24,9 +30,12 @@ $single  = count($locKeys) === 1;
 
     <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(28px,4.5vh,56px);padding-top:clamp(88px,12vh,140px)">
       <div class="hc-container">
-        <div <?= hc_reveal(150) ?>><?= hc_eyebrow('Pilates studio · Beograd', true) ?></div>
-        <h1 <?= hc_reveal(300, 'hc-title hc-title--xl hc-title--light') ?> style="margin-top:clamp(16px,2.4vh,28px);max-width:1100px;font-size:clamp(46px,min(10.5vw,12.5vh),168px)">
-          Pokret koji te<br><em>vraća sebi.</em>
+        <!-- One heading: the small line names the subject, the large line is the slogan. -->
+        <h1 class="hc-h">
+          <span <?= hc_reveal(150) ?> style="display:block"><?= hc_eyebrow('Pilates studio · Beograd', true) ?></span>
+          <span <?= hc_reveal(300, 'hc-title hc-title--xl hc-title--light') ?> style="display:block;margin-top:clamp(16px,2.4vh,28px);max-width:1100px;font-size:clamp(46px,min(10.5vw,12.5vh),168px)">
+            Pokret koji te<br><em>vraća sebi.</em>
+          </span>
         </h1>
         <p <?= hc_reveal(500) ?> style="margin-top:clamp(16px,2.4vh,32px);max-width:560px;font-size:15px;line-height:1.7;color:rgba(250,250,250,.85)">
           Klasičan i savremeni pilates na originalnoj opremi. Individualni časovi i male grupe u studiju posvećenom autentičnoj metodi.
@@ -56,7 +65,7 @@ $single  = count($locKeys) === 1;
               <div class="hc-serif" style="font-size:16px;margin-top:2px;color:rgba(250,250,250,.6)">Sub i Ned · 09 - 15h</div>
             </div>
           </div>
-          <div style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,250,250,.4)">Scroll ↓</div>
+          <div style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,250,250,.4)" aria-hidden="true">Scroll ↓</div>
         </div>
       </div>
     </div>
@@ -67,7 +76,8 @@ $single  = count($locKeys) === 1;
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:.85fr 1.15fr;gap:clamp(40px,6vw,88px);align-items:start">
         <div <?= hc_reveal() ?>>
-          <?= hc_photo(['src' => 'home-intro', 'ratio' => '4 / 5', 'alt' => 'Pilates čas u HeartCore studiju']) ?>
+          <?= hc_photo(['src' => 'home-intro', 'ratio' => '4 / 5', 'sizes' => '(max-width: 880px) 92vw, (max-width: 1440px) 36vw, 480px',
+                        'alt' => 'Instruktorka vodi čas pilatesa u studiju HeartCore, vežbačica radi sa kaiševima na reformeru']) ?>
           <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:16px">
             <?= hc_eyebrow('Dobrodošli') ?>
             <span class="hc-serif hc-italic" style="font-size:18px;color:var(--hc-grey-500)">est. 2020 · Beograd</span>
@@ -107,8 +117,9 @@ $single  = count($locKeys) === 1;
               <span class="service-card__no"><?= hc_e($s['no']) ?> / 03</span>
               <?= hc_diamond(8, 'var(--hc-grey-500)') ?>
             </div>
-            <?= hc_photo(['src' => $s['photo'], 'ratio' => '3 / 2', 'variant' => 'sand', 'style' => 'margin-top:32px', 'alt' => $s['title']]) ?>
-            <h3><?= hc_e($s['title']) ?></h3>
+            <?= hc_photo(['src' => $s['photo'], 'ratio' => '3 / 2', 'variant' => 'sand', 'style' => 'margin-top:32px', 'alt' => $s['alt'] ?? $s['title'],
+                          'sizes' => '(max-width: 980px) calc(92vw - 74px), (max-width: 1440px) 24.5vw, 330px']) ?>
+            <h3><a href="<?= hc_e(hc_url('usluge')) ?>"><?= hc_e($s['title']) ?></a></h3>
             <p><?= hc_e($s['body']) ?></p>
             <div class="service-card__tag"><?= hc_e($s['tag']) ?></div>
           </article>
@@ -121,7 +132,8 @@ $single  = count($locKeys) === 1;
   <section class="hc-section bg-white">
     <div class="hc-container">
       <div class="grid two-col" style="grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,100px);align-items:center">
-        <div <?= hc_reveal() ?>><?= hc_photo(['src' => 'dragana-home', 'ratio' => '4 / 5', 'alt' => 'Dragana Kanjevac, vlasnica HeartCore studija']) ?></div>
+        <div <?= hc_reveal() ?>><?= hc_photo(['src' => 'dragana-home', 'ratio' => '4 / 5', 'alt' => 'Dragana Kanjevac, vlasnica HeartCore studija',
+                                               'sizes' => '(max-width: 880px) 92vw, (max-width: 1440px) 42vw, 556px']) ?></div>
         <div>
           <div <?= hc_reveal(100) ?>><?= hc_eyebrow('Vlasnica studija') ?></div>
           <h2 <?= hc_reveal(200, 'hc-title hc-title--md') ?> style="margin-top:20px">Dragana<br><em>Kanjevac.</em></h2>
@@ -137,7 +149,9 @@ $single  = count($locKeys) === 1;
     </div>
   </section>
 
-  <!-- REELS - vertical clips with sound; poster in black and white, colour once playing -->
+  <!-- REELS - vertical clips with sound; poster in black and white, colour once playing.
+       The still frame is an ordinary lazy image under the clip, so nothing of the reels
+       is downloaded until the section is near the screen. -->
   <section class="hc-section bg-paper">
     <div class="hc-container">
       <div class="section-head">
@@ -154,7 +168,8 @@ $single  = count($locKeys) === 1;
         <?php foreach ($data['reels'] as $i => $r): ?>
           <figure class="hc-reel" data-reel>
             <div class="hc-reel__media">
-              <video preload="none" playsinline poster="<?= hc_e(hc_asset('img/poster-' . $r['video'] . '.webp')) ?>">
+              <img<?= hc_img_attrs(hc_img('poster-' . $r['video']), $r['alt'] ?? $r['title'], '(max-width: 880px) min(66vw, 340px), (max-width: 1440px) 28.5vw, 382px') ?>>
+              <video preload="none" playsinline aria-label="Video: <?= hc_e($r['title']) ?>">
                 <source src="<?= hc_e(hc_asset('video/' . $r['video'] . '.mp4')) ?>" type="video/mp4">
               </video>
               <button type="button" class="hc-reel__play" aria-label="Pustite video: <?= hc_e($r['title']) ?>">
@@ -183,7 +198,8 @@ $single  = count($locKeys) === 1;
         <?php foreach ($locKeys as $i => $key): $loc = $data['studios'][$key]; $clickable = !empty($loc['open']); ?>
           <article class="loc-card hc-fade" data-delay="100">
             <?php if ($clickable): ?><a href="<?= hc_e(hc_url($key)) ?>" class="loc-card__link"><?php else: ?><div class="loc-card__link"><?php endif; ?>
-              <?= hc_photo(['src' => $loc['photos'][0], 'ratio' => '4 / 3', 'variant' => 'dark', 'alt' => $loc['name'] . ' - ' . $loc['place']]) ?>
+              <?= hc_photo(['src' => $loc['photos'][0], 'ratio' => '4 / 3', 'variant' => 'dark', 'alt' => $loc['photo_alts'][0] ?? ($loc['name'] . ' - ' . $loc['place']),
+                            'sizes' => $single ? '(max-width: 980px) 92vw, (max-width: 1440px) 46vw, 610px' : '(max-width: 980px) 92vw, (max-width: 1440px) 44vw, 580px']) ?>
               <div class="loc-card__body">
                 <div class="loc-card__meta">
                   <div>
@@ -211,7 +227,7 @@ $single  = count($locKeys) === 1;
       <div <?= hc_reveal() ?>><?= hc_diamond(12, 'var(--hc-grey-700)') ?></div>
       <h2 <?= hc_reveal(150, 'hc-title hc-title--md') ?> style="margin-top:32px">Prvi čas je<br><em>uvod u praksu.</em></h2>
       <p <?= hc_reveal(300) ?> style="margin-top:28px;max-width:540px;margin-inline:auto;font-size:16px;line-height:1.75;color:var(--hc-grey-700)">
-        Razgovor o vašem telu, ciljevima i ritmu, pre nego što počnemo. Dodjite da osetite telo na potpuno drugačiji način.
+        Razgovor o vašem telu, ciljevima i ritmu, pre nego što počnemo. Dođite da osetite telo na potpuno drugačiji način.
       </p>
       <div <?= hc_reveal(450) ?> style="margin-top:44px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
         <?= hc_btn('kontakt', 'Zakažite čas') ?>

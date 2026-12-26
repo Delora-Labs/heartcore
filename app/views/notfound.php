@@ -1,4 +1,5 @@
-<main style="padding-top:160px">
+<?php if (!defined('HC_ROOT')) { http_response_code(404); exit; } ?>
+<main id="sadrzaj" tabindex="-1" style="padding-top:160px">
   <section class="hc-section bg-white">
     <div class="hc-container hc-container--tight" style="text-align:center">
       <?= hc_diamond(12, 'var(--hc-clay)') ?>

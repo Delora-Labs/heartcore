@@ -1,13 +1,16 @@
 <?php /** @var array $studio @var array $config @var array $data */
+if (!defined('HC_ROOT')) { http_response_code(404); exit; }
+
 $s = $studio;
 $c = $config['contact'];
 
 if (!$s['open']):
   /* Dedinje - change request #8: not open yet, show only "USKORO". */
 ?>
-<main style="padding-top:0">
+<main id="sadrzaj" tabindex="-1" style="padding-top:0">
   <section class="soon-hero">
-    <div class="soon-hero__bg"><?= hc_photo(['src' => $s['hero'], 'ratio' => 'auto', 'variant' => 'dark', 'eager' => true, 'alt' => $s['name'] . ' - uskoro', 'style' => 'width:100%;height:100%']) ?></div>
+    <div class="soon-hero__bg"><?= hc_photo(['src' => $s['hero'], 'ratio' => 'auto', 'variant' => 'dark', 'priority' => true, 'sizes' => 'max(100vw, 105vh)',
+                                              'alt' => $s['hero_alt'] ?? ($s['name'] . ' - uskoro'), 'style' => 'width:100%;height:100%']) ?></div>
     <div class="soon-hero__inner hc-container hc-container--narrow">
       <span class="badge-soon" style="background:var(--hc-white)">Uskoro</span>
       <h1 class="hc-title hc-title--xl hc-title--light" style="margin-top:28px"><?= hc_e($s['name']) ?></h1>
@@ -39,20 +42,26 @@ if (!$s['open']):
 endif;
 
 /* Voždovac - full studio page */
+$alts = $s['photo_alts'] ?? [];
 ?>
-<main style="padding-top:0">
+<main id="sadrzaj" tabindex="-1" style="padding-top:0">
   <section style="position:relative;min-height:80vh;color:var(--hc-white)">
     <div style="position:absolute;inset:0;overflow:hidden">
-      <?= hc_photo(['src' => $s['hero'], 'ratio' => 'auto', 'variant' => 'dark', 'eager' => true, 'alt' => $s['name'] . ' - ' . $s['place'], 'style' => 'width:100%;height:100%']) ?>
+      <!-- The main image of the page: loaded first, in the width the screen needs. Phones
+           held upright get the middle of the photo as a file of its own: the frame there
+           is about 730 px tall, so the wide photo would show only its middle third. -->
+      <?= hc_photo(['src' => $s['hero'], 'ratio' => 'auto', 'variant' => 'dark', 'priority' => true, 'sizes' => 'max(100vw, 120vh)',
+                    'portrait' => $s['hero_portrait'] ?? null, 'portrait_sizes' => 'max(100vw, 450px)',
+                    'alt' => $s['hero_alt'] ?? ($s['name'] . ' - ' . $s['place']), 'style' => 'width:100%;height:100%']) ?>
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.38) 38%,rgba(0,0,0,.82) 100%)"></div>
     </div>
     <div style="position:relative;min-height:80vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(60px,10vh,120px);padding-top:200px">
       <div class="hc-container">
-        <div class="hc-crumb hc-crumb--light" style="margin-bottom:32px">
-          <a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><span><?= hc_studio_visible('dedinje') ? 'Studiji' : 'Studio' ?></span><span> - </span><span class="cur"><?= hc_e($s['place']) ?></span>
-        </div>
-        <div <?= hc_reveal(150) ?>><?= hc_eyebrow($s['tagline'], true) ?></div>
-        <h1 <?= hc_reveal(300, 'hc-title hc-title--xl hc-title--light') ?> style="margin-top:28px"><?= hc_e($s['name']) ?><br><em><?= hc_e($s['place']) ?>.</em></h1>
+        <?= hc_crumb([['Početna', 'home'], [hc_studio_visible('dedinje') ? 'Studiji' : 'Studio'], [$s['place']]], true, 'margin-bottom:32px') ?>
+        <h1 class="hc-h">
+          <span <?= hc_reveal(150) ?> style="display:block"><?= hc_eyebrow($s['heading'] ?? $s['tagline'], true) ?></span>
+          <span <?= hc_reveal(300, 'hc-title hc-title--xl hc-title--light') ?> style="display:block;margin-top:28px"><?= hc_e($s['name']) ?><br><em><?= hc_e($s['place']) ?>.</em></span>
+        </h1>
         <p <?= hc_reveal(500) ?> style="margin-top:32px;max-width:680px;font-size:17px;line-height:1.7;color:rgba(250,250,250,.85)"><?= hc_e($s['lead']) ?></p>
       </div>
     </div>
@@ -80,12 +89,12 @@ endif;
   <!-- GALLERY - change request #4: 2-3 photos of the studio -->
   <section class="hc-section bg-paper">
     <div class="hc-container">
-      <?= hc_eyebrow('Galerija') ?>
+      <h2 class="hc-h"><?= hc_eyebrow('Galerija') ?></h2>
       <div class="grid" style="grid-template-columns:1.4fr 1fr;gap:16px" data-gallery>
-        <?= hc_photo(['src' => $s['photos'][1], 'ratio' => '3 / 4', 'alt' => $s['place'] . ' - studio']) ?>
+        <?= hc_photo(['src' => $s['photos'][1], 'ratio' => '3 / 4', 'alt' => $alts[1] ?? ($s['place'] . ' - studio'), 'sizes' => '(max-width: 500px) calc(58.4vw - 32px), (max-width: 1320px) 53.7vw, 700px']) ?>
         <div class="grid" style="grid-template-rows:1fr 1fr;gap:16px">
-          <?= hc_photo(['src' => $s['photos'][2], 'ratio' => 'auto', 'variant' => 'sand', 'style' => 'height:100%', 'alt' => $s['place'] . ' - oprema']) ?>
-          <?= hc_photo(['src' => $s['photos'][3], 'ratio' => 'auto', 'style' => 'height:100%', 'alt' => $s['place'] . ' - detalj']) ?>
+          <?= hc_photo(['src' => $s['photos'][2], 'ratio' => 'auto', 'variant' => 'sand', 'style' => 'height:100%', 'alt' => $alts[2] ?? ($s['place'] . ' - oprema'), 'sizes' => '(max-width: 500px) calc(45.4vw - 35px), (max-width: 1320px) calc(41.8vw - 16px), 532px']) ?>
+          <?= hc_photo(['src' => $s['photos'][3], 'ratio' => 'auto', 'style' => 'height:100%', 'alt' => $alts[3] ?? ($s['place'] . ' - detalj'), 'sizes' => '(max-width: 500px) calc(45.4vw - 35px), (max-width: 1320px) calc(41.8vw - 16px), 532px']) ?>
         </div>
       </div>
     </div>
@@ -99,10 +108,10 @@ endif;
           <?= hc_eyebrow('Lokacija i kontakt', true) ?>
           <h2 class="hc-serif hc-title--light" style="margin-top:20px;font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1.05">Posetite nas.</h2>
           <div style="margin-top:40px;display:flex;flex-direction:column;gap:24px;font-size:14px">
-            <?php foreach ([['Adresa', $s['addr']], ['Telefon', $c['phone_display']], ['E-mail', $c['email']]] as [$k, $v]): ?>
+            <?php foreach ([['Adresa', $s['addr'], ''], ['Telefon', $c['phone_display'], 'tel:' . $c['phone_href']], ['E-mail', $c['email'], 'mailto:' . $c['email']]] as [$k, $v, $href]): ?>
               <div style="display:flex;gap:24px">
                 <span style="width:100px;flex:0 0 100px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(250,250,250,.5);padding-top:4px"><?= hc_e($k) ?></span>
-                <span style="font-size:15px;color:var(--hc-white)"><?= hc_e($v) ?></span>
+                <span style="font-size:15px;color:var(--hc-white)"><?php if ($href !== ''): ?><a href="<?= hc_e($href) ?>"><?= hc_e($v) ?></a><?php else: ?><?= hc_e($v) ?><?php endif; ?></span>
               </div>
             <?php endforeach; ?>
           </div>
@@ -120,8 +129,7 @@ endif;
           <div style="margin-top:40px"><?= hc_btn('kontakt', 'Zakažite čas', 'invert') ?></div>
         </div>
         <div>
-          <iframe title="Mapa - <?= hc_e($s['place']) ?>" width="100%" height="100%" style="border:0;min-height:420px;filter:grayscale(1) contrast(.9) sepia(.15)" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            src="https://maps.google.com/maps?q=<?= rawurlencode($s['addr']) ?>&output=embed"></iframe>
+          <?= hc_map('Mapa: HeartCore pilates studio, ' . $s['addr'], 'height:100%;min-height:420px') ?>
         </div>
       </div>
     </div>
@@ -135,11 +143,11 @@ endif;
       <?php $other = $data['studios']['dedinje']; ?>
       <a href="<?= hc_e(hc_url($other['key'])) ?>" style="display:block;margin-top:24px">
         <div class="grid" style="grid-template-columns:1fr 1.6fr;gap:32px;align-items:center;padding:32px 0;border-top:1px solid var(--hc-line);border-bottom:1px solid var(--hc-line)">
-          <?= hc_photo(['src' => $other['photos'][0], 'ratio' => '3 / 2', 'alt' => $other['name']]) ?>
+          <?= hc_photo(['src' => $other['photos'][0], 'ratio' => '3 / 2', 'alt' => $other['name'], 'sizes' => '(max-width: 1440px) 35vw, 460px']) ?>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:24px">
             <div>
               <span style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--hc-grey-500)">Studio II · uskoro</span>
-              <h3 class="hc-serif" style="margin-top:8px;font-size:clamp(32px,4vw,60px);font-weight:300"><?= hc_e($other['name']) ?></h3>
+              <h2 class="hc-serif" style="margin-top:8px;font-size:clamp(32px,4vw,60px);font-weight:300"><?= hc_e($other['name']) ?></h2>
             </div>
             <span style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Pogledajte →</span>
           </div>

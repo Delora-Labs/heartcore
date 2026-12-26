@@ -4,6 +4,31 @@
    Ported from the original prototype tokens.
    ============================================================ */
 
+/* ── Fonts ────────────────────────────────────────────────────
+   The two typefaces are served from this site, one variable file per family
+   and style (tools/build_fonts.py makes them). */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 600; font-display: swap; src: url("/assets/fonts/cormorant-garamond.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 300 400; font-display: swap; src: url("/assets/fonts/cormorant-garamond-italic.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/assets/fonts/dm-sans.woff2") format("woff2"); }
+
+/* Stand-ins for the moment before those files arrive. Nothing is downloaded: each
+   "HC ..." family is a font the visitor's device already has (Georgia, Noto Serif,
+   Times New Roman; Segoe UI, Roboto, Arial), scaled to the width and height of the
+   web font it stands in for. Lines then break in the same places and the text does
+   not move when the web font takes over. The serif sizes are a little under the
+   measured average so that no page title needs an extra line (checked for every
+   h1 at 360, 412, 768 and 1350 px). unicode-range keeps signs the web fonts do not
+   have (the arrows) on the system font, as before. */
+@font-face { font-family: "HC Serif Georgia"; font-style: normal; font-weight: 300 600; src: local("Georgia"); size-adjust: 88%; ascent-override: 105%; descent-override: 32.6%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Serif Georgia"; font-style: italic; font-weight: 300 600; src: local("Georgia Italic"), local("Georgia-Italic"); size-adjust: 75.5%; ascent-override: 122.4%; descent-override: 38%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Serif Noto"; font-style: normal; font-weight: 300 600; src: local("Noto Serif"), local("Noto Serif Regular"), local("NotoSerif-Regular"), local("NotoSerif"); size-adjust: 82%; ascent-override: 112.7%; descent-override: 35%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Serif Noto"; font-style: italic; font-weight: 300 600; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 73.5%; ascent-override: 125.7%; descent-override: 39%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Serif Times"; font-style: normal; font-weight: 300 600; src: local("Times New Roman"), local("TimesNewRomanPSMT"); size-adjust: 95.9%; ascent-override: 96.4%; descent-override: 29.9%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Serif Times"; font-style: italic; font-weight: 300 600; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); size-adjust: 85%; ascent-override: 108.7%; descent-override: 33.8%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Sans Segoe"; font-weight: 300 700; src: local("Segoe UI"); size-adjust: 105%; ascent-override: 94.5%; descent-override: 29.5%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Sans Roboto"; font-weight: 300 700; src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular"); size-adjust: 104%; ascent-override: 95.4%; descent-override: 29.8%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "HC Sans Arial"; font-weight: 300 700; src: local("Arial"), local("ArialMT"); size-adjust: 103.2%; ascent-override: 96.1%; descent-override: 30%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122; }
+
 :root {
   --hc-black: #1A1A1A;
   --hc-ink: #14110D;
@@ -14,11 +39,12 @@
   --hc-sand-deep: #B8A287;
   --hc-sand-soft: #EDE6DB;
   --hc-cream: #E9DDC7;
-  --hc-clay: #C2877A;
+  --hc-clay: #C2877A;        /* ornaments only: too light for text */
+  --hc-clay-text: #8A4F43;   /* the clay for text and labels (4.5:1 and more on every light background) */
   --hc-clay-soft: #E8CFC6;
   --hc-grey-100: #ECE5D8;
   --hc-grey-300: #C7BBA8;
-  --hc-grey-500: #8A7E6C;
+  --hc-grey-500: #665C4E;    /* small secondary text: 4.9:1 on cream, 6.2:1 on white */
   --hc-grey-700: #4A413A;
   --hc-line: rgba(74, 65, 58, 0.16);
   --hc-line-soft: rgba(74, 65, 58, 0.08);
@@ -27,8 +53,8 @@
   --hc-accent: var(--hc-sand);
   --hc-accent-soft: var(--hc-sand-soft);
 
-  --hc-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --hc-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hc-serif: "Cormorant Garamond", "HC Serif Georgia", "HC Serif Noto", "HC Serif Times", Georgia, "Times New Roman", serif;
+  --hc-sans: "DM Sans", "HC Sans Segoe", "HC Sans Roboto", "HC Sans Arial", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --hc-container: 1320px;
   --hc-container-narrow: 1080px;
@@ -44,7 +70,9 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; overflow-x: hidden; }
-html { scrollbar-color: var(--hc-grey-300) var(--hc-paper); scroll-behavior: smooth; }
+/* scroll-padding: a link to a place on the page stops below the fixed header */
+html { scrollbar-color: var(--hc-grey-300) var(--hc-paper); scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   font-family: var(--hc-sans);
   font-size: 16px;
@@ -68,6 +96,18 @@ p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 ul { margin: 0; }
 ::selection { background: var(--hc-black); color: var(--hc-white); }
+
+/* ── Helpers ──────────────────────────────────────────────── */
+/* a heading tag that keeps the look of the text it wraps */
+.hc-h { font: inherit; letter-spacing: inherit; margin: 0; }
+/* text for screen readers and search engines, not shown on screen */
+.hc-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* "skip to content": off screen until it gets keyboard focus */
+.hc-skip { position: absolute; left: 16px; top: -120px; z-index: 300; padding: 14px 20px; background: var(--hc-black); color: var(--hc-white); font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; }
+.hc-skip:focus { top: 16px; }
+/* blocks that only receive focus from a link or a script (the skip link's target, the
+   answer of the contact form) are read out, not ringed */
+main:focus, [data-form-status]:focus { outline: none; }
 
 /* ── Type helpers ─────────────────────────────────────────── */
 .hc-serif { font-family: var(--hc-serif); font-weight: 400; letter-spacing: -0.005em; }
@@ -141,6 +181,9 @@ ul { margin: 0; }
   filter: var(--hc-media-filter);
 }
 .hc-photo--top img { object-position: top; }
+/* muted loop (hc_video): the clip fades in over its poster image once it plays */
+.hc-photo--video video { opacity: 0; transition: opacity 0.8s var(--hc-ease); }
+.hc-photo--video video.is-live { opacity: 1; }
 .hc-photo__label {
   position: relative; font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
@@ -175,13 +218,16 @@ ul { margin: 0; }
 .reel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 32px); }
 .hc-reel { margin: 0; }
 .hc-reel__media { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: var(--hc-black); }
-.hc-reel video {
+/* The poster is an ordinary image; the clip lies over it, unseen until it is started. */
+.hc-reel__media img, .hc-reel video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   filter: var(--hc-media-filter);
-  transition: filter 0.9s var(--hc-ease), transform 1.2s var(--hc-ease);
 }
-.hc-reel:hover video { transform: scale(1.03); }
-.hc-reel.is-playing video { filter: none; transform: none; }
+.hc-reel__media img { transition: transform 1.2s var(--hc-ease); }
+.hc-reel:hover .hc-reel__media img { transform: scale(1.03); }
+.hc-reel video { opacity: 0; transition: opacity 0.5s var(--hc-ease), filter 0.9s var(--hc-ease); }
+.hc-reel.is-playing video { opacity: 1; filter: none; }
+.hc-reel.is-playing .hc-reel__media img { transform: none; }
 .hc-reel__play {
   position: absolute; inset: 0; width: 100%; display: flex; align-items: center; justify-content: center;
   padding: 0; border: 0; cursor: pointer; color: var(--hc-white);
@@ -193,6 +239,9 @@ ul { margin: 0; }
   backdrop-filter: blur(6px); transition: transform 0.4s var(--hc-ease), background 0.4s var(--hc-ease);
 }
 .hc-reel__play:hover span, .hc-reel__play:focus-visible span { transform: scale(1.08); background: rgba(0,0,0,0.32); }
+/* the frame cuts off a ring drawn outside the button or the player, so draw it inside */
+.hc-reel__play:focus-visible { outline: 2px solid var(--hc-white); outline-offset: -8px; }
+.hc-reel video:focus-visible { outline: 2px solid var(--hc-white); outline-offset: -4px; }
 .hc-reel.is-playing .hc-reel__play { display: none; }
 .hc-reel figcaption { margin-top: 18px; display: flex; align-items: baseline; gap: 14px; }
 .hc-reel__no { font-size: 11px; letter-spacing: 0.2em; color: var(--hc-grey-500); }
@@ -210,9 +259,13 @@ ul { margin: 0; }
 }
 
 /* ── Reveal-on-scroll ─────────────────────────────────────── */
-.hc-fade { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--hc-ease), transform 0.9s var(--hc-ease); }
-.hc-fade.is-visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .hc-fade { opacity: 1; transform: none; transition: none; } }
+/* Everything is visible by default. site.js adds .hc-js to <html> once it has marked
+   what is already on screen, so only content further down waits for its fade. The top
+   of a page therefore paints at once (and shows without JavaScript too). */
+.hc-js .hc-fade { opacity: 0; transform: translateY(18px); }
+.hc-js .hc-fade.is-visible { opacity: 1; transform: none; transition: opacity 0.9s var(--hc-ease), transform 0.9s var(--hc-ease); }
+@media (prefers-reduced-motion: reduce) { .hc-js .hc-fade { opacity: 1; transform: none; transition: none; } }
+@media print { .hc-js .hc-fade { opacity: 1; transform: none; } }
 
 /* ── Rules / ornaments ────────────────────────────────────── */
 .hc-rule { height: 1px; background: var(--hc-line); border: 0; width: 100%; }
@@ -246,12 +299,14 @@ ul { margin: 0; }
 .hc-nav__link.is-active { opacity: 1; border-bottom-color: currentColor; }
 .hc-nav__item { position: relative; }
 .hc-nav__caret { margin-left: 6px; transition: transform 0.3s; }
-.hc-nav__item:hover .hc-nav__caret { transform: rotate(180deg); }
+.hc-nav__item:hover .hc-nav__caret, .hc-nav__item:focus-within .hc-nav__caret { transform: rotate(180deg); }
 .hc-nav__dropdown {
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
   padding-top: 14px; opacity: 0; visibility: hidden; transition: opacity 0.25s var(--hc-ease);
 }
-.hc-nav__item:hover .hc-nav__dropdown { opacity: 1; visibility: visible; }
+/* opens on hover and on keyboard focus; Escape closes it (site.js sets .is-dismissed) */
+.hc-nav__item:hover .hc-nav__dropdown, .hc-nav__item:focus-within .hc-nav__dropdown { opacity: 1; visibility: visible; }
+.hc-nav__item.is-dismissed .hc-nav__dropdown { opacity: 0; visibility: hidden; }
 .hc-nav__dropdown-inner { background: var(--hc-white); border: 1px solid var(--hc-line); min-width: 290px; padding: 18px 0; box-shadow: 0 30px 60px -20px rgba(0,0,0,0.15); }
 .hc-nav__dropdown a { display: block; padding: 12px 24px; font-family: var(--hc-sans); font-size: 13px; color: var(--hc-black); white-space: nowrap; transition: background 0.2s; }
 .hc-nav__dropdown a:hover { background: var(--hc-paper); }
@@ -265,10 +320,14 @@ ul { margin: 0; }
 }
 .hc-nav__cta:hover { background: transparent; color: var(--hc-black); }
 
-/* transparent (over hero) state - light text */
+/* transparent (over hero) state - light text. A soft shade behind the bar keeps the
+   small white letters readable when the clip under them is bright. */
+.hc-header:not(.is-solid) { background-image: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%); background-repeat: no-repeat; }
 .hc-header:not(.is-solid) .hc-logo__name,
 .hc-header:not(.is-solid) .hc-nav__link { color: var(--hc-white); }
-.hc-header:not(.is-solid) .hc-logo__sub { color: rgba(250,250,250,0.55); }
+.hc-header:not(.is-solid) .hc-nav__link { opacity: 0.9; }
+.hc-header:not(.is-solid) .hc-nav__link:hover, .hc-header:not(.is-solid) .hc-nav__link.is-active { opacity: 1; }
+.hc-header:not(.is-solid) .hc-logo__sub { color: rgba(250,250,250,0.85); }
 .hc-header:not(.is-solid) .hc-nav__cta { background: var(--hc-white); color: var(--hc-black); border-color: var(--hc-white); }
 .hc-header:not(.is-solid) .hc-nav__cta:hover { background: transparent; color: var(--hc-white); }
 .hc-header:not(.is-solid) .hc-logo svg path,
@@ -311,7 +370,7 @@ ul { margin: 0; }
 .hc-footer__links a, .hc-footer__contact a, .hc-footer__contact span { font-size: 13px; color: rgba(250,250,250,0.7); transition: color 0.2s; }
 .hc-footer__links a:hover, .hc-footer__contact a:hover { color: var(--hc-white); }
 .hc-footer__contact { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
-.hc-footer__bottom { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; font-family: var(--hc-sans); font-size: 11px; letter-spacing: 0.1em; color: rgba(250,250,250,0.45); text-transform: uppercase; }
+.hc-footer__bottom { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; font-family: var(--hc-sans); font-size: 11px; letter-spacing: 0.1em; color: rgba(250,250,250,0.5); text-transform: uppercase; }
 
 @media (max-width: 880px) { .hc-footer__grid { grid-template-columns: 1fr; gap: 56px; } }
 
@@ -336,6 +395,10 @@ ul { margin: 0; }
 .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hc-line); border: 1px solid var(--hc-line); }
 .service-card { background: var(--hc-paper); padding: 48px 36px 56px; display: flex; flex-direction: column; min-height: 420px; }
 .service-card__no { font-family: var(--hc-sans); font-size: 11px; letter-spacing: 0.2em; color: var(--hc-grey-500); }
+.service-card { position: relative; }
+.service-card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* the whole card is the link */
+.service-card h3 a:focus-visible { outline: none; }
+.service-card h3 a:focus-visible::after { outline: 2px solid var(--hc-black); outline-offset: -6px; }
 .service-card h3 { margin-top: 32px; font-family: var(--hc-serif); font-weight: 400; font-size: 32px; line-height: 1.1; }
 .service-card p { margin-top: 16px; font-size: 14px; line-height: 1.7; color: var(--hc-grey-700); flex: 1; }
 .service-card__tag { margin-top: 24px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--hc-grey-500); }
@@ -373,7 +436,7 @@ ul { margin: 0; }
 .svc-table__c-price { text-align: right; }
 .svc-table__group td {
   padding: 30px 18px 12px; font-family: var(--hc-sans); font-size: 11px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: var(--hc-clay);
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--hc-clay-text);
 }
 .svc-row td { padding: 20px 18px; border-bottom: 1px solid var(--hc-line); vertical-align: top; }
 .svc-row__name { font-family: var(--hc-serif); font-size: clamp(18px, 1.8vw, 22px); font-weight: 400; color: var(--hc-black); width: 32%; }
@@ -411,7 +474,10 @@ ul { margin: 0; }
   transition: padding-left 0.4s var(--hc-ease);
 }
 .principle-index li:hover { padding-left: 14px; }
-.principle-index__no { flex: 0 0 auto; font-family: var(--hc-serif); font-style: italic; font-size: 18px; color: var(--hc-clay); }
+/* a row that has faded in keeps both animations: the reveal rule is more specific than
+   the one above and would otherwise drop the slide on hover */
+.hc-js .principle-index li.is-visible { transition: opacity 0.9s var(--hc-ease), transform 0.9s var(--hc-ease), padding-left 0.4s var(--hc-ease); }
+.principle-index__no { flex: 0 0 auto; font-family: var(--hc-serif); font-style: italic; font-size: 18px; color: var(--hc-clay-text); }
 .principle-index__name { font-family: var(--hc-serif); font-weight: 300; font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -0.01em; line-height: 1; }
 
 /* ── Dragana hero (image + intro) ─────────────────────────── */
@@ -448,9 +514,9 @@ ul { margin: 0; }
   line-height: 1; color: var(--hc-grey-300);
   transition: color 0.5s var(--hc-ease);
 }
-.lineage__node.is-current .lineage__no { color: var(--hc-clay); }
+.lineage__node.is-current .lineage__no { color: var(--hc-clay-text); }
 .lineage__name { font-family: var(--hc-serif); font-size: clamp(22px, 2vw, 28px); font-weight: 300; color: var(--hc-grey-700); }
-.lineage__node.is-current .lineage__name { color: var(--hc-clay); font-style: italic; }
+.lineage__node.is-current .lineage__name { color: var(--hc-clay-text); font-style: italic; }
 .lineage__arrow {
   width: 50px; display: flex; justify-content: center; padding: 6px 0;
   color: var(--hc-clay); font-size: 22px; line-height: 1;
@@ -499,12 +565,12 @@ ul { margin: 0; }
 .ref-pills { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .ref-pill { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; border-radius: 999px; background: var(--hc-white); box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: clamp(13px, 1.1vw, 15px); line-height: 1.4; color: var(--hc-grey-700); transition: box-shadow 0.3s, transform 0.3s; }
 .ref-pill:hover { box-shadow: 0 3px 8px rgba(0,0,0,.1); transform: translateY(-1px); }
-.ref-pill em { font-family: var(--hc-serif); font-size: 14px; font-weight: 500; color: var(--hc-white); font-style: normal; letter-spacing: 0.02em; padding: 3px 11px; background: var(--hc-clay); border-radius: 999px; }
+.ref-pill em { font-family: var(--hc-serif); font-size: 14px; font-weight: 500; color: var(--hc-white); font-style: normal; letter-spacing: 0.02em; padding: 3px 11px; background: var(--hc-clay-text); border-radius: 999px; }
 @media (max-width: 710px) { .ref-pills { flex-direction: column; } .ref-pill { width: 100%; justify-content: flex-start; } }
 
 /* forms */
 .field { margin-top: 24px; }
-.field > label { display: block; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--hc-grey-700); margin-bottom: 8px; }
+.field > label, .field__label { display: block; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--hc-grey-700); margin-bottom: 8px; }
 .field--error > label { color: #A94442; }
 .field input, .field textarea {
   width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--hc-line);
@@ -512,6 +578,8 @@ ul { margin: 0; }
   outline: none; transition: border-color 0.3s;
 }
 .field input:focus, .field textarea:focus { border-bottom-color: var(--hc-black); }
+/* keyboard focus: a second pixel under the field, since the outline is off */
+.field input:focus-visible, .field textarea:focus-visible { box-shadow: 0 1px 0 0 var(--hc-black); }
 .field textarea { resize: vertical; min-height: 120px; }
 .field__err { margin-top: 6px; font-size: 12px; color: #A94442; }
 .field__req { color: var(--hc-accent); }
@@ -527,6 +595,18 @@ ul { margin: 0; }
 .contact-block .row span:last-child { color: var(--hc-grey-700); }
 
 .notice { margin-top: 24px; padding: 14px 18px; background: var(--hc-cream); border-left: 2px solid var(--hc-clay); font-size: 14px; color: var(--hc-grey-700); }
+
+/* Google map (hc_map): a dark block with a link to the map. site.js puts the map
+   itself in when the block comes near the screen. The frame lies over the link, so
+   it stays out of the way (unseen, and not in the way of a tap on the link) until it
+   has loaded; then the two change places. */
+.hc-map { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #232120; }
+.hc-map iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(1) contrast(.9) sepia(.15);
+  visibility: hidden; opacity: 0; transition: opacity 0.4s var(--hc-ease);
+}
+.hc-map.is-loaded iframe { visibility: visible; opacity: 1; }
+.hc-map.is-loaded > a { visibility: hidden; }
 
 /* coming-soon (Dedinje) */
 .soon-hero { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }

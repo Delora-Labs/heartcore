@@ -1,10 +1,14 @@
-<?php /** @var array $data */ ?>
-<main style="padding-top:100px">
+<?php /** @var array $data */
+if (!defined('HC_ROOT')) { http_response_code(404); exit; }
+?>
+<main id="sadrzaj" tabindex="-1" style="padding-top:100px">
   <section class="hc-section bg-white" style="padding-top:60px">
     <div class="hc-container">
-      <div class="hc-crumb"><a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><span class="cur">Usluge i cenovnik</span></div>
-      <div <?= hc_reveal() ?>><?= hc_eyebrow('Usluge', false, 'margin-top:40px;display:block') ?></div>
-      <h1 <?= hc_reveal(100, 'hc-title hc-title--xl') ?> style="margin-top:24px">Programi i<br><em>cenovnik.</em></h1>
+      <?= hc_crumb([['Početna', 'home'], ['Usluge i cenovnik']]) ?>
+      <h1 class="hc-h">
+        <span <?= hc_reveal() ?> style="display:block"><?= hc_eyebrow('Pilates u Beogradu', false, 'margin-top:40px;display:block') ?></span>
+        <span <?= hc_reveal(100, 'hc-title hc-title--xl') ?> style="display:block;margin-top:24px">Programi i<br><em>cenovnik.</em></span>
+      </h1>
       <p <?= hc_reveal(200) ?> style="margin-top:32px;font-size:17px;line-height:1.7;color:var(--hc-grey-700);max-width:720px">
         Pažljivo osmišljeni pilates programi koji kombinuju stručnost, individualni pristup i najviše standarde rada, prilagođeni različitim nivoima iskustva i potrebama vežbača.
       </p>
@@ -20,8 +24,9 @@
       </div>
 
       <table class="svc-table">
+        <caption class="hc-sr">Cenovnik pilates časova u studiju HeartCore</caption>
         <thead>
-          <tr><th class="svc-table__c-name">Usluga</th><th class="svc-table__c-desc">Opis</th><th class="svc-table__c-price">Cena</th></tr>
+          <tr><th scope="col" class="svc-table__c-name">Usluga</th><th scope="col" class="svc-table__c-desc">Opis</th><th scope="col" class="svc-table__c-price">Cena</th></tr>
         </thead>
         <tbody>
           <?php $prevGroup = null; foreach ($data['pricing'] as $i => $p): ?>

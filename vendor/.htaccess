@@ -1,0 +1,8 @@
+# PHP libraries: loaded by index.php, never opened in a browser. The rewrite rule is what
+# LiteSpeed reads, the block below is for Apache.
+RewriteEngine On
+RewriteRule ^(.*)$ - [F,L]
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

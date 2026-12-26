@@ -1,6 +1,11 @@
 <?php
-/** @var array $config */
+/** @var array $config @var array $data */
+if (!defined('HC_ROOT')) { http_response_code(404); exit; }
+
 $c = $config['contact'];
+// Social profiles come from app/data.php (business.social): data.php is part of a deploy,
+// the server's config.php is not.
+$social = $data['business']['social'] ?? [];
 $icons = [
     'Instagram' => '<path d="M12 2.5c2.6 0 2.9 0 3.9.05 1 .05 1.6.2 2.1.4.6.2 1.1.5 1.6 1s.8 1 1 1.6c.2.5.4 1.1.4 2.1.05 1 .05 1.3.05 3.9s0 2.9-.05 3.9c-.05 1-.2 1.6-.4 2.1-.2.6-.5 1.1-1 1.6s-1 .8-1.6 1c-.5.2-1.1.4-2.1.4-1 .05-1.3.05-3.9.05s-2.9 0-3.9-.05c-1-.05-1.6-.2-2.1-.4-.6-.2-1.1-.5-1.6-1s-.8-1-1-1.6c-.2-.5-.4-1.1-.4-2.1C2.5 14.9 2.5 14.6 2.5 12s0-2.9.05-3.9c.05-1 .2-1.6.4-2.1.2-.6.5-1.1 1-1.6s1-.8 1.6-1c.5-.2 1.1-.4 2.1-.4 1-.05 1.3-.05 3.9-.05Zm0 1.6c-2.5 0-2.8 0-3.8.05-.9.05-1.4.2-1.7.3-.4.2-.7.4-1 .7s-.5.6-.7 1c-.1.3-.3.8-.3 1.7-.05 1-.05 1.3-.05 3.8s0 2.8.05 3.8c.05.9.2 1.4.3 1.7.2.4.4.7.7 1s.6.5 1 .7c.3.1.8.3 1.7.3 1 .05 1.3.05 3.8.05s2.8 0 3.8-.05c.9-.05 1.4-.2 1.7-.3.4-.2.7-.4 1-.7s.5-.6.7-1c.1-.3.3-.8.3-1.7.05-1 .05-1.3.05-3.8s0-2.8-.05-3.8c-.05-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1s-.6-.5-1-.7c-.3-.1-.8-.3-1.7-.3-1-.05-1.3-.05-3.8-.05Zm0 2.7a5.2 5.2 0 1 1 0 10.4 5.2 5.2 0 0 1 0-10.4Zm0 1.6a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm5.4-2.9a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/>',
 ];
@@ -19,8 +24,8 @@ $icons = [
         </span>
         <p class="hc-footer__brand-quote">Pokret koji te vraća sebi. Pilates studio u srcu Beograda.</p>
         <div class="hc-footer__socials">
-          <?php foreach ($config['social'] as $s): ?>
-            <a href="<?= hc_e($s['url']) ?>" target="_blank" rel="noopener" aria-label="<?= hc_e($s['name']) ?>">
+          <?php foreach ($social as $s): ?>
+            <a href="<?= hc_e($s['url']) ?>" target="_blank" rel="noopener" aria-label="<?= hc_e($s['label'] ?? $s['name']) ?>">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><?= $icons[$s['name']] ?? '' ?></svg>
             </a>
           <?php endforeach; ?>
@@ -31,7 +36,7 @@ $icons = [
         <?= hc_eyebrow(hc_studio_visible('dedinje') ? 'Studiji' : 'Studio', true) ?>
         <div class="hc-footer__loc">
           <div>
-            <div class="hc-footer__loc-name">HeartCore - Voždovac</div>
+            <div class="hc-footer__loc-name"><a href="<?= hc_e(hc_url('vozdovac')) ?>">HeartCore - Voždovac</a></div>
             <p class="hc-footer__small">Vojvode Stepe 259<br>11000 Beograd</p>
           </div>
           <?php if (hc_studio_visible('dedinje')): ?>
@@ -57,7 +62,7 @@ $icons = [
             <a href="<?= hc_e(hc_url('dragana')) ?>">Dragana Kanjevac</a>
             <a href="<?= hc_e(hc_url('usluge')) ?>">Usluge i cenovnik</a>
             <a href="<?= hc_e(hc_url('metoda')) ?>">O Pilates metodi</a>
-            <a href="<?= hc_e(hc_url('edu-savremeni')) ?>">Edukacija</a>
+            <a href="<?= hc_e(hc_url('edu-klasicni')) ?>">Edukacija</a>
           </div>
         </div>
       </div>

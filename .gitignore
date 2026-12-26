@@ -1,8 +1,11 @@
-/vendor/
+/vendor/*
+!/vendor/.htaccess
 /composer.phar
 /storage/*.log
+/storage/*.php
+__pycache__/
 .DS_Store
 Thumbs.db
 
-# Source photos & supplied docs — not committed; processed copies live in public/assets/img
+# Source photos & supplied docs: not committed; processed copies live in assets/img
 /data/

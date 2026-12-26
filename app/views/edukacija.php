@@ -1,13 +1,20 @@
-<?php /** @var array $edu @var array $data */ $e = $edu;
+<?php /** @var array $edu @var array $data */
+if (!defined('HC_ROOT')) { http_response_code(404); exit; }
+
+$e = $edu;
 $otherKey = $e['key'] === 'edu-klasicni' ? 'edu-savremeni' : 'edu-klasicni';
 $other = $data['education'][$otherKey];
 ?>
-<main style="padding-top:100px">
+<main id="sadrzaj" tabindex="-1" style="padding-top:100px">
   <section class="hc-section bg-white" style="padding-top:60px">
     <div class="hc-container">
-      <div class="hc-crumb"><a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><span>Edukacija</span><span> - </span><span class="cur"><?= hc_e($e['title']) ?></span></div>
-      <div <?= hc_reveal() ?>><?= hc_eyebrow($e['subtitle'], false, 'margin-top:40px;display:block') ?></div>
-      <h1 <?= hc_reveal(100, 'hc-title hc-title--lg') ?> style="margin-top:24px;max-width:1200px"><?= hc_e($e['title']) ?>.</h1>
+      <?= hc_crumb([['Početna', 'home'], ['Edukacija'], [$e['title']]]) ?>
+      <!-- One heading: "Edukacija za ..." above the name of the method, so the page is not
+           titled like the classes of the same name. -->
+      <h1 class="hc-h">
+        <span <?= hc_reveal() ?> style="display:block"><?= hc_eyebrow($e['subtitle'], false, 'margin-top:40px;display:block') ?></span>
+        <span <?= hc_reveal(100, 'hc-title hc-title--lg') ?> style="display:block;margin-top:24px;max-width:1200px"><?= hc_e($e['title']) ?>.</span>
+      </h1>
       <?php if ($e['intro'] !== ''): ?>
         <p <?= hc_reveal(200) ?> style="margin-top:32px;font-size:17px;line-height:1.75;color:var(--hc-grey-700);max-width:740px"><?= hc_e($e['intro']) ?></p>
       <?php endif; ?>
@@ -20,7 +27,8 @@ $other = $data['education'][$otherKey];
 
       <?php if (!empty($e['photo'])): ?>
         <div <?= hc_reveal(150) ?> style="margin-top:clamp(40px,6vw,80px)">
-          <?= hc_photo(['src' => $e['photo'], 'ratio' => '16 / 7', 'alt' => $e['title'] . ' - edukacija u HeartCore studiju']) ?>
+          <?= hc_photo(['src' => $e['photo'], 'ratio' => '16 / 7', 'priority' => true, 'sizes' => '(max-width: 1320px) 92vw, 1208px',
+                        'alt' => $e['photo_alt'] ?? ($e['title'] . ' - edukacija u HeartCore studiju')]) ?>
         </div>
       <?php endif; ?>
     </div>
@@ -61,7 +69,7 @@ $other = $data['education'][$otherKey];
       <?= hc_eyebrow('Drugi program') ?>
       <a href="<?= hc_e(hc_url($otherKey)) ?>" style="display:block;margin-top:24px">
         <div style="padding:32px 0;border-top:1px solid var(--hc-line);border-bottom:1px solid var(--hc-line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
-          <h3 class="hc-serif" style="font-size:clamp(28px,3vw,44px);font-weight:300"><?= hc_e($other['title']) ?></h3>
+          <h2 class="hc-serif" style="font-size:clamp(28px,3vw,44px);font-weight:300"><span class="hc-sr">Edukacija: </span><?= hc_e($other['title']) ?></h2>
           <span style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Pogledajte →</span>
         </div>
       </a>

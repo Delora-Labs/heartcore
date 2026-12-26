@@ -21,8 +21,21 @@ define('HC_ROOT', __DIR__);
 $config = require HC_ROOT . '/app/config.php';
 $data   = require HC_ROOT . '/app/data.php';
 
+// vendor/ is not part of a deploy, so files added after the first install are loaded
+// here and not through composer's autoload.
+require HC_ROOT . '/app/seo.php';
+require_once HC_ROOT . '/app/contact.php';
+
+// A form posts with POST. Do not let "?_method=POST" or an X-HTTP-Method-Override header
+// turn a plain GET into one (Flight reads the method when the request object is built).
+\flight\net\Request::$allowMethodOverride = false;
+Flight::set('flight.allow_method_override', false);
+
 Flight::set('hc.config', $config);
 Flight::set('hc.data', $data);
+
+hc_contact_store();       // moves an old, publicly readable storage/contact-messages.log out of reach
+hc_normalize_request();   // one origin and one URL per page; may answer with a redirect and exit
 
 /* ── Rendering ───────────────────────────────────────────────
    Tiny output-buffer renderer: render a page view into $content, then wrap it
@@ -40,28 +53,34 @@ function hc_view(string $name, array $vars = []): string
 /**
  * Render a full page.
  * @param string $view   view file under app/views (without .php)
- * @param string $page   page key (drives nav active state)
+ * @param string $page   page key (drives nav active state, title, description, structured data)
  * @param array  $seo    title/description/og overrides
  * @param array  $vars   extra view variables
  */
 function hc_render(string $view, string $page, array $seo = [], array $vars = []): void
 {
     $config = Flight::get('hc.config');
+    $origin = hc_origin();
 
-    $req  = Flight::request();
-    $host = $config['base_url'] !== '' ? rtrim($config['base_url'], '/')
-          : (($req->scheme ?? 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-    $path = $req->url ?? '/';
-    $canonical = $host . ($path === '/' ? '/' : rtrim($path, '/'));
+    // The canonical URL comes from the route map, never from the requested URL, so a query
+    // string, upper case, a trailing slash or /index.php cannot leak into it. The 404 page
+    // (page key '') has no canonical at all.
+    $routes    = hc_public_routes();
+    $canonical = isset($routes[$page]) ? $origin . $routes[$page] : null;
+    $social    = hc_social_image($page);
 
     $seo = array_merge([
-        'title'       => $config['name'],
-        'description' => $config['description'],
-        'canonical'   => $canonical,
-        'og_image'    => $host . '/assets/img/og.jpg',
-        'robots'      => 'index,follow',
-    ], $seo);
+        'title'        => $config['name'],
+        'description'  => $config['description'],
+        'canonical'    => $canonical,
+        'og_type'      => $page === 'dragana' ? 'profile' : 'website',
+        // with the ?v= stamp: /assets/ is cached for a year, so a replaced picture needs a new address
+        'og_image'     => $origin . hc_asset('img/' . $social[0]),
+        'og_image_alt' => $social[1],
+        'robots'       => 'index, follow, max-image-preview:large',
+    ], hc_meta($page), $seo);
 
+    hc_html_headers();
     $content = hc_view($view, array_merge($vars, ['page' => $page]));
     echo hc_view('layout', [
         'seo'     => $seo,
@@ -73,11 +92,7 @@ function hc_render(string $view, string $page, array $seo = [], array $vars = []
 /* ── Routes ──────────────────────────────────────────────── */
 
 Flight::route('GET /', function () {
-    hc_render('home', 'home', [
-        'title'       => 'HeartCore Studio - Pilates Beograd | Klasični i savremeni pilates',
-        'description' => 'HeartCore je pilates studio u Beogradu. Klasični i savremeni pilates, individualni i grupni časovi na originalnoj opremi. Studio Voždovac'
-                         . (hc_studio_visible('dedinje') ? ', i uskoro drugi studio.' : '.'),
-    ]);
+    hc_render('home', 'home');
 });
 
 Flight::route('GET /studio/@key', function (string $key) {
@@ -87,39 +102,28 @@ Flight::route('GET /studio/@key', function (string $key) {
         return;
     }
     $s = $data['studios'][$key];
-    hc_render('studio', $key, [
+    // A studio without its own entry in hc_meta() (Studio II, once it is shown) gets a plain
+    // title and the start of its lead text, cut at a word.
+    hc_render('studio', $key, hc_meta($key) ? [] : [
         'title'       => $s['name'] . ' - ' . $s['place'] . ' | HeartCore Studio',
-        'description' => mb_substr($s['lead'], 0, 155),
-        'robots'      => $s['open'] ? 'index,follow' : 'index,follow',
+        'description' => hc_excerpt($s['lead']),
     ], ['studio' => $s]);
 });
 
 Flight::route('GET /o-pilates-metodi', function () {
-    hc_render('metoda', 'metoda', [
-        'title'       => 'O pilates metodi - Jozef Pilates i „Contrology“ | HeartCore',
-        'description' => 'Šest principa pilatesa, priča o Jozefu Pilatesu i razlika između klasičnog i savremenog pilatesa.',
-    ]);
+    hc_render('metoda', 'metoda');
 });
 
 Flight::route('GET /o-nama', function () {
-    hc_render('about', 'about', [
-        'title'       => 'O nama - Misija, vizija i naši instruktori | HeartCore',
-        'description' => 'Naša misija je očuvanje autentične pilates metode. Upoznajte HeartCore studio i naše instruktore.',
-    ]);
+    hc_render('about', 'about');
 });
 
 Flight::route('GET /dragana-kanjevac', function () {
-    hc_render('dragana', 'dragana', [
-        'title'       => 'Dragana Kanjevac - Vlasnica studija | HeartCore',
-        'description' => 'Dragana Kanjevac, prvi učitelj klasičnog pilatesa u Srbiji i osnivač HeartCore studija, biografija i reference.',
-    ]);
+    hc_render('dragana', 'dragana');
 });
 
 Flight::route('GET /usluge', function () {
-    hc_render('usluge', 'usluge', [
-        'title'       => 'Usluge i cenovnik - Pilates programi | HeartCore',
-        'description' => "Individualni, duo, Joe's Gym i grupni pilates časovi, mix paketi, specijalizovani programi i cenovnik HeartCore studija.",
-    ]);
+    hc_render('usluge', 'usluge');
 });
 
 Flight::route('GET /edukacija/@slug', function (string $slug) {
@@ -130,51 +134,72 @@ Flight::route('GET /edukacija/@slug', function (string $slug) {
         return;
     }
     $key = $map[$slug];
-    $edu = $data['education'][$key];
-    hc_render('edukacija', $key, [
-        'title'       => $edu['title'] . ' - Edukacija | HeartCore',
-        'description' => $edu['description'] ?? mb_substr($edu['intro'], 0, 155),
-    ], ['edu' => $edu]);
+    hc_render('edukacija', $key, [], ['edu' => $data['education'][$key]]);
 });
 
 Flight::route('GET /kontakt', function () {
-    hc_render('kontakt', 'kontakt', [
-        'title'       => 'Kontakt - Zakažite čas | HeartCore Studio Beograd',
-        'description' => 'Zakažite probni čas ili nam pišite. Telefon 062 226622, kanjevac.dragana@gmail.com. Studio Voždovac, Beograd.',
-    ], ['form' => ['values' => [], 'errors' => [], 'sent' => false]]);
+    hc_render('kontakt', 'kontakt', [], ['form' => ['values' => [], 'errors' => [], 'sent' => false]]);
 });
 
 Flight::route('POST /kontakt', function () {
-    require HC_ROOT . '/app/contact.php';
     hc_handle_contact();
 });
 
-/* SEO helpers */
+/* The two section paths have no page of their own. Send them to the first page of the
+   section instead of a 404 (temporary redirect: a real overview page may come later).
+   The target is a path, so the visitor stays on the host they came to (a local or
+   preview copy is not sent to the live site). */
+Flight::route('GET /studio', function () {
+    Flight::redirect(hc_url('vozdovac'), 302);
+});
+Flight::route('GET /edukacija', function () {
+    Flight::redirect(hc_url('edu-klasicni'), 302);
+});
+
+/* SEO helpers: all of them print the canonical origin from config base_url. */
 Flight::route('GET /robots.txt', function () {
-    $host = ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
     Flight::response()->header('Content-Type', 'text/plain; charset=utf-8');
-    echo "User-agent: *\nAllow: /\n\nSitemap: $scheme://$host/sitemap.xml\n";
+    echo hc_robots_txt();
 });
 
 Flight::route('GET /sitemap.xml', function () {
-    $host = ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $base = "$scheme://$host";
     Flight::response()->header('Content-Type', 'application/xml; charset=utf-8');
-    $urls = [];
-    foreach (hc_routes() as $key => $u) {
-        if (isset(Flight::get('hc.data')['studios'][$key]) && !hc_studio_visible($key)) continue;
-        $urls[] = $u;
+    Flight::response()->header('X-Robots-Tag', 'noindex');
+    echo hc_sitemap_xml();
+});
+
+Flight::route('GET /llms.txt', function () {
+    Flight::response()->header('Content-Type', 'text/plain; charset=utf-8');
+    Flight::response()->header('X-Robots-Tag', 'noindex');
+    echo hc_llms_txt();
+});
+
+Flight::route('GET /site.webmanifest', function () {
+    Flight::response()->header('Content-Type', 'application/manifest+json; charset=utf-8');
+    Flight::response()->header('Cache-Control', 'public, max-age=86400');
+    echo hc_manifest_json();
+});
+
+/* Icons. A deploy carries only index.php, app/ and assets/, so the root URLs that browsers
+   and crawlers ask for on their own are answered from /assets/img/icons. */
+function hc_send_file(string $file, string $type): void
+{
+    if (!is_file($file)) {
+        Flight::notFound();
+        return;
     }
-    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach ($urls as $u) {
-        $loc = $base . ($u === '/' ? '/' : rtrim($u, '/'));
-        $pri = $u === '/' ? '1.0' : '0.7';
-        echo "  <url><loc>" . htmlspecialchars($loc) . "</loc><changefreq>monthly</changefreq><priority>$pri</priority></url>\n";
-    }
-    echo "</urlset>\n";
+    Flight::response()->header('Content-Type', $type);
+    Flight::response()->header('Cache-Control', 'public, max-age=604800');
+    readfile($file);
+}
+Flight::route('GET /favicon.ico', function () {
+    hc_send_file(HC_ROOT . '/assets/img/icons/favicon.ico', 'image/x-icon');
+});
+Flight::route('GET /apple-touch-icon.png', function () {
+    hc_send_file(HC_ROOT . '/assets/img/icons/apple-touch-icon.png', 'image/png');
+});
+Flight::route('GET /apple-touch-icon-precomposed.png', function () {
+    hc_send_file(HC_ROOT . '/assets/img/icons/apple-touch-icon.png', 'image/png');
 });
 
 /* 404 */
@@ -184,7 +209,7 @@ Flight::map('notFound', function () {
     }
     hc_render('notfound', '', [
         'title'  => 'Stranica nije pronađena | HeartCore',
-        'robots' => 'noindex,follow',
+        'robots' => 'noindex, follow',
     ]);
     exit;
 });

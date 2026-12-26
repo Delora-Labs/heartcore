@@ -6,6 +6,50 @@
 
 return [
 
+    /* ── Business facts for search engines and maps ──────────
+       Read by app/seo.php (structured data, llms.txt), the footer (social links) and the
+       map blocks. They live here and not in app/config.php because config.php is not part
+       of a deploy. Phone, e-mail and opening hours stay in app/config.php: one source.
+       - geo and map_url: the pin and the id of the studio's own Google Maps listing
+       - map_query: what the embedded map searches for; with the name in it the map shows
+         the studio's listing (reviews, directions), not only an address pin
+       - social: profiles shown in the footer (the name needs an icon in partials/footer.php)
+       - same_as: other official profiles, named in the structured data only. Empty until
+         the owner confirms them: nobody sees these links on the site, so a wrong one
+         would go unnoticed. Candidate found on 24.12.2026 (page "Heartcore Studio",
+         same address and phone): https://www.facebook.com/fiteatbeat/
+       - person_same_as: public profiles of Dragana Kanjevac herself
+       - contact_notify: mail every message from the contact form to contact.email. Works
+         only on the live address; 'notify' => true or false in the contact block of
+         app/config.php on the server overrides it
+       - verify: ownership tokens for the search engines' webmaster tools, for example
+         'google-site-verification' => '...', 'msvalidate.01' => '...' */
+    'business' => [
+        'schema_type'    => 'HealthClub',
+        'street'         => 'Vojvode Stepe 259',
+        'city'           => 'Beograd',
+        'postal'         => '11000',
+        'country'        => 'RS',
+        'geo'            => ['lat' => 44.770145, 'lng' => 20.479005],
+        'map_url'        => 'https://www.google.com/maps?cid=5544471663734249937',
+        'map_query'      => 'HeartCore Studio, Vojvode Stepe 259, Beograd',
+        'founded'        => '2020',
+        'social'         => [
+            ['name' => 'Instagram', 'label' => 'HeartCore na Instagramu', 'url' => 'https://www.instagram.com/heartcore.studio/'],
+        ],
+        'same_as'        => [],
+        'person_same_as' => [],
+        'contact_notify' => true,
+        'verify'         => [],
+    ],
+
+    /* ── Security headers (app/seo.php) ──────────────────────
+       hsts_max_age: for how many seconds browsers insist on HTTPS for this domain after
+       a visit (one year). 0 turns the header off. */
+    'security' => [
+        'hsts_max_age' => 31536000,
+    ],
+
     /* ── Studios ─────────────────────────────────────────────
        Change requests #2 & #8: two studios - HeartCore Voždovac (live) and
        HeartCore Classical - Dedinje (not open yet → "USKORO").
@@ -20,8 +64,9 @@ return [
             'place'   => 'Voždovac',
             'eyebrow' => 'Studio I · Voždovac',
             'tagline' => 'Matični studio.',
+            'heading' => 'Reformer i klasični pilates',   // small line of the main heading; without it the tagline is used
             'lead'    => 'Prvi studio u okviru HeartCore koncepta, osnovan 2020. godine. Mesto gde se pilates metoda primenjuje sistemski i dosledno, sa fokusom na preciznost i dugoročne rezultate. Ovde možete vežbati i savremeni i klasični pilates.',
-            'body'    => 'Prostor osmišljen za fokus i povezivanje uma i tela. Studio je obasjan prirodnom svetlošću sa pogledom na ceo grad i Hram Svetog Save. Naš fokus je na znanju uz korišćenje najkvalitetnije opreme. Reformeri su jednog od najpoznatiji brandova savremene opreme Balanced Body, a klasična oprema brandova Tecno pilates i Legacy.',
+            'body'    => 'Prostor osmišljen za fokus i povezivanje uma i tela. Studio je obasjan prirodnom svetlošću sa pogledom na ceo grad i Hram Svetog Save. Naš fokus je na znanju uz korišćenje najkvalitetnije opreme. Reformeri su jednog od najpoznatijih brandova savremene opreme Balanced Body, a klasična oprema brandova Tecno pilates i Legacy.',
             'addr'    => 'Vojvode Stepe 259, 11000 Beograd',
             'spec'    => [
                 'Reformer', 'Mat', 'Cadillac', 'Wunda Chair', 'High Chair', 'Baby Chair',
@@ -29,7 +74,17 @@ return [
             ],
             // [0] home card, [1..3] studio page gallery
             'photos'  => ['vozdovac-card', 'vozdovac-gallery-1', 'vozdovac-gallery-2', 'vozdovac-gallery-3'],
+            // What each photo shows, in the same order (alt text). Review when a photo is swapped.
+            'photo_alts' => [
+                'Balanced Body reformeri pored prozora u pilates studiju HeartCore na Voždovcu',
+                'Reformer i Cadillac ispod natpisa HeartCore Pilates Studio',
+                'Balanced Body reformeri za savremeni pilates u studiju HeartCore',
+                'Detalj reformera sa kožnim kaiševima u studiju HeartCore',
+            ],
             'hero'    => 'vozdovac-hero',
+            // Upright crop of the hero for phones (tools/build_media.py).
+            'hero_portrait' => 'vozdovac-hero-m',
+            'hero_alt' => 'Svetla sala pilates studija HeartCore na Voždovcu sa reformerima i Cadillacom',
         ],
         'dedinje' => [
             'key'     => 'dedinje',
@@ -60,26 +115,30 @@ return [
             'body' => 'Originalni metod Jozefa Pilatesa, jasno definisan redosled vežbi, precizna tehnika i rad na svim pilates aparatusima. Suština je u tačnosti i kvalitetu pokreta, ne u broju ponavljanja.',
             'tag' => 'Individualni · Mali grupni',
             'photo' => 'svc-classical',
+            'alt' => 'Čas klasičnog pilatesa: vežbačice na Cadillacu i reformeru uz korekciju instruktorke',
         ],
         [
             'no' => '02', 'title' => 'Savremeni pilates',
             'body' => 'Savremeni pristup metodi spojen sa fitnes principima, raznovrsne varijacije i rekviziti, vežbe prilagođene cilju treninga. Pristupačan širem krugu vežbača i većim grupama.',
             'tag' => 'Reformer · Grupni',
             'photo' => 'svc-contemporary',
+            'alt' => 'Čas savremenog pilatesa na reformerima: instruktorka koriguje položaj ruke u bočnom istezanju',
         ],
         [
             'no' => '03', 'title' => 'Specijalizovani programi',
             'body' => 'Ciljani programi: Kifoza fix, Pilates legs i Teens pilates. Pažljivo osmišljeni časovi za posturu, snagu i specifične potrebe različitih grupa vežbača.',
             'tag' => 'Grupe do 4',
             'photo' => 'svc-group',
+            'alt' => 'Mala grupa na reformerima u studiju HeartCore, instruktorka koriguje položaj vežbačice',
         ],
     ],
 
-    /* ── Home: reels (vertical clips with sound, play on click) ── */
+    /* ── Home: reels (vertical clips with sound, play on click) ──
+       'alt' says what the still frame shows (the poster is an ordinary image). */
     'reels' => [
-        ['video' => 'reel-klasicni',     'title' => 'Klasični pilates'],
-        ['video' => 'reel-joes-gym',     'title' => "Joe's Gym"],
-        ['video' => 'reel-individualni', 'title' => 'Individualni čas'],
+        ['video' => 'reel-klasicni',     'title' => 'Klasični pilates', 'alt' => 'Vežba na reformeru u klečećem položaju, ruke sa kaiševima iznad glave'],
+        ['video' => 'reel-joes-gym',     'title' => "Joe's Gym",        'alt' => 'Instruktorka pomaže vežbačici pri podizanju trupa na času Joe\'s Gym'],
+        ['video' => 'reel-individualni', 'title' => 'Individualni čas', 'alt' => 'Individualni čas na Cadillacu: vežbačica podignutih nogu, uz instruktorku'],
     ],
 
     /* ── Method (O Pilates metodi) ──────────────────────────── */
@@ -152,12 +211,14 @@ return [
             'name' => 'Milena',
             'role' => 'Instruktor savremenog · učitelj klasičnog pilatesa u obuci',
             'photo' => 'team-milena',
+            'alt'  => 'Milena, instruktorka pilatesa u studiju HeartCore',
             'bio'  => 'Milena je po struci advokat, a svoju profesionalnu preciznost i analitičnost uspešno prenosi u rad sa telom. Njeni časovi savremenog pilatesa odlikuju se jasnom strukturom, pažljivo vođenim sekvencama i snažnim fokusom na pravilnu tehniku. Trenutno je na edukaciji za klasični pilates, što njenim časovima daje dodatnu dubinu i doslednost originalnim principima metode. Smiren, ali autoritativan pristup, u kombinaciji sa jasnim instrukcijama, čini njene časove idealnim za one koji žele dublje razumevanje pilates metode i dugoročne rezultate.',
         ],
         [
             'name' => 'Jana',
             'role' => 'Instruktor savremenog pilatesa i učitelj klasičnog pilatesa u procesu obuke',
             'photo' => 'team-jana',
+            'alt'  => 'Jana, instruktorka pilatesa u studiju HeartCore',
             'bio'  => 'Jana je instruktorka sa strašću za pilatesom, koja svojim pristupom inspiriše i motiviše svakog vežbača. Vodi grupne časove savremenog pilatesa, a njeni časovi donose prepoznatljivu energiju, pozitivnu atmosferu i motivaciju. Jana je trenutno na edukaciji za klasični pilates, što njenim časovima daje posebnu preciznost, fokus na to da vežbači pravilno izvode vežbe i razumeju svaki pokret. Kroz motivaciju i pažljiv pristup, njeni časovi ostavljaju vežbače sa snažnim osećajem postignuća, samopouzdanja i zadovoljstva nakon svakog treninga.',
         ],
     ],
@@ -202,6 +263,7 @@ return [
             'title' => 'Klasični pilates',
             'subtitle' => 'Edukacija za buduće učitelje',
             'photo' => 'edu-klasicni',
+            'photo_alt' => 'Rad jedan na jedan pored Cadillaca u studiju HeartCore, na zidu uramljeni sertifikati',
             // Client request (Dec 2026): no program details on the site, they are
             // given only in person; just the intro, "na upit" and the online consult.
             'intro' => 'Sveobuhvatan program edukacije iz klasičnog pilates sistema, verno čuvanje originalnih vežbi, redosleda i metodologije Jozefa Pilatesa, uz rad na svim pilates aparatusima.',
@@ -215,8 +277,8 @@ return [
             'title' => 'Savremeni pilates',
             'subtitle' => 'Edukacija za instruktore',
             'photo' => 'edu-savremeni',
+            'photo_alt' => 'Instruktorka koriguje bočno istezanje vežbačice na reformeru',
             'intro' => '',
-            'description' => 'Edukacija za instruktore savremenog pilatesa: Reformer (online i uživo, 3 seminara) i Mat (2 seminara uživo). HeartCore studio, Beograd.',
             'meta' => [
                 ['Obuka', 'Reformer i Mat'],
                 ['Format', 'Online i uživo'],

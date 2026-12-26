@@ -1,8 +1,12 @@
-<?php /** @var array $data */ $d = $data['dragana']; ?>
-<main style="padding-top:100px">
+<?php /** @var array $data */
+if (!defined('HC_ROOT')) { http_response_code(404); exit; }
+
+$d = $data['dragana'];
+?>
+<main id="sadrzaj" tabindex="-1" style="padding-top:100px">
   <section class="hc-section bg-white" style="padding-top:60px">
     <div class="hc-container">
-      <div class="hc-crumb"><a href="<?= hc_e(hc_url('home')) ?>">Početna</a><span> - </span><a href="<?= hc_e(hc_url('about')) ?>">O nama</a><span> - </span><span class="cur">Dragana Kanjevac</span></div>
+      <?= hc_crumb([['Početna', 'home'], ['O nama', 'about'], ['Dragana Kanjevac']]) ?>
     </div>
   </section>
 
@@ -15,7 +19,8 @@
         </div>
 
         <div <?= hc_reveal(0, 'dragana-hero__media') ?>>
-          <?= hc_photo(['src' => 'dragana', 'ratio' => '4 / 5', 'eager' => true, 'alt' => 'Dragana Kanjevac, vlasnica HeartCore studija']) ?>
+          <?= hc_photo(['src' => 'dragana', 'ratio' => '4 / 5', 'priority' => true, 'sizes' => '(max-width: 880px) 92vw, (max-width: 1440px) 40vw, 532px',
+                        'alt' => 'Dragana Kanjevac, učitelj klasičnog pilatesa i vlasnica studija HeartCore']) ?>
 
           <!-- Lineage -->
           <div style="margin-top:32px;padding-top:28px;border-top:1px solid var(--hc-line)">
@@ -35,7 +40,7 @@
         </div>
 
         <div class="dragana-hero__body">
-          <p <?= hc_reveal(250, 'hc-serif hc-italic') ?> style="font-size:clamp(22px,2vw,30px);line-height:1.4;color:var(--hc-clay)">„<?= hc_e($d['quote']) ?>“</p>
+          <p <?= hc_reveal(250, 'hc-serif hc-italic') ?> style="font-size:clamp(22px,2vw,30px);line-height:1.4;color:var(--hc-clay-text)">„<?= hc_e($d['quote']) ?>“</p>
           <?php foreach ($d['bio'] as $i => $para): ?>
             <p <?= hc_reveal(350 + $i * 90) ?> style="margin-top:<?= $i === 0 ? 32 : 20 ?>px;font-size:15px;line-height:1.85;color:var(--hc-grey-700)"><?= hc_e($para) ?></p>
           <?php endforeach; ?>
