@@ -15,6 +15,9 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+// The hosting runs PHP in another time zone (its dates came out as -01:00).
+date_default_timezone_set('Europe/Belgrade');
+
 require __DIR__ . '/vendor/autoload.php';
 
 define('HC_ROOT', __DIR__);
