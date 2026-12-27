@@ -13,8 +13,7 @@ Options +FollowSymLinks
 RewriteEngine On
 RewriteBase /
 
-# These folders are only read by PHP, never opened in a browser. The live server does
-# not follow rewrite rules in the .htaccess of a subfolder, so the rule belongs here.
+# These folders are only read by PHP, never opened in a browser.
 RewriteRule ^(storage|app|vendor|tools)(/|$) - [F,L]
 
 # If the request is NOT a real file or directory, hand it to the front controller.
